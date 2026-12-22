@@ -166,24 +166,39 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 color: #000000 !important;
+                display: block !important;
+                height: auto !important;
+                min-height: auto !important;
             }
-            .no-print, header, nav, footer, #toast-container, .modal-backdrop, .f216-block-toolbar {
+            .no-print, header, nav, footer, #toast-container, .modal-backdrop, .f216-block-toolbar, #f216-format-bar {
                 display: none !important;
             }
             main {
+                display: block !important;
                 max-width: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                height: auto !important;
             }
             #view-print216 {
                 display: block !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
             }
-            .form216-wrapper {
+            #view-dashboard, #view-ledger, #view-loans, #view-settlements, #view-recon {
+                display: none !important;
+            }
+            .form216-wrapper, #form216-container {
                 padding: 0 !important;
                 gap: 0 !important;
                 display: block !important;
+                overflow: visible !important;
+                height: auto !important;
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
             }
             .a4-page {
                 width: 210mm !important;
@@ -192,12 +207,14 @@
                 margin: 0 !important;
                 padding: 15mm 18mm 14mm 20mm !important;
                 box-shadow: none !important;
-                page-break-after: always;
-                break-after: page;
+                page-break-after: always !important;
+                break-after: page !important;
+                overflow: visible !important;
+                display: block !important;
             }
             .a4-page:last-child {
-                page-break-after: auto;
-                break-after: auto;
+                page-break-after: auto !important;
+                break-after: auto !important;
             }
             .a4-page [contenteditable="true"]:hover,
             .a4-page [contenteditable="true"]:focus {
@@ -443,6 +460,7 @@
                                 <th class="py-3 px-4 font-bold text-right text-blue-800">ส่งใช้/หักล้าง</th>
                                 <th class="py-3 px-4 font-bold text-right text-rose-800">รายจ่ายขาด (หมวด)</th>
                                 <th class="py-3 px-4 font-bold">ประเภท/หมายเหตุ</th>
+                                <th class="py-3 px-4 font-bold text-center no-print">จัดการ</th>
                             </tr>
                         </thead>
                         <tbody id="ledger-tbody" class="divide-y divide-slate-100"></tbody>
@@ -1347,7 +1365,7 @@ function doPost(e) {
 
             let sumRec = 0, sumAR = 0, sumSettle = 0, sumExp = 0;
             const tbody = document.getElementById('ledger-tbody');
-            tbody.innerHTML = data.items.map(row => {
+            tbody.innerHTML = data.items.map((row, index) => {
                 sumRec += row.receive;
                 sumAR += row.ar;
                 sumSettle += row.settle;
@@ -1363,6 +1381,16 @@ function doPost(e) {
                         <td class="py-3 px-4 text-right tabular-nums text-rose-700 font-medium">${row.expense ? fmt(row.expense) : '-'}</td>
                         <td class="py-3 px-4 text-xs text-slate-500">
                             <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">${row.note}</span>
+                        </td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                            <div class="inline-flex items-center gap-2">
+                                <button onclick="editLedgerEntry(${index})" class="text-blue-600 hover:text-blue-800 p-1" title="แก้ไขรายการ">
+                                    <i data-lucide="edit" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteLedgerEntry(${index})" class="text-rose-600 hover:text-rose-800 p-1" title="ลบรายการ">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -1381,6 +1409,7 @@ function doPost(e) {
                     <td class="py-3 px-4 text-right tabular-nums text-blue-800">${fmt(sumSettle)}</td>
                     <td class="py-3 px-4 text-right tabular-nums text-rose-800">${fmt(sumExp)}</td>
                     <td></td>
+                    <td class="no-print"></td>
                 </tr>
                 <tr class="bg-gov-50 text-gov-900">
                     <td colspan="3" class="py-3 px-4 text-right">รวมสะสมตั้งแต่ต้นปีงบประมาณ 2570</td>
@@ -1389,8 +1418,10 @@ function doPost(e) {
                     <td class="py-3 px-4 text-right tabular-nums">-</td>
                     <td class="py-3 px-4 text-right tabular-nums">${fmt(ytdExp)}</td>
                     <td></td>
+                    <td class="no-print"></td>
                 </tr>
             `;
+            refreshIcons();
         }
 
         function renderLoansTable() {
@@ -1530,6 +1561,76 @@ function doPost(e) {
             }
         }
 
+        let editLedgerIndex = null;
+
+        function editLedgerEntry(index) {
+            const monthKey = document.getElementById('ledger-month-select').value;
+            const item = state.ledger[monthKey].items[index];
+            if (!item) return;
+
+            editLedgerIndex = index;
+            
+            // Open modal
+            document.getElementById('modal-new-entry').classList.remove('hidden');
+            document.getElementById('modal-new-entry').classList.add('flex');
+            
+            // Pre-fill fields
+            document.getElementById('entry-month').value = monthKey;
+            document.getElementById('entry-date').value = item.date;
+            document.getElementById('entry-docno').value = item.docNo;
+            document.getElementById('entry-desc').value = item.desc;
+            document.getElementById('entry-note').value = item.note;
+
+            let type = 'receive';
+            let amt = 0;
+            if (item.receive) { type = 'receive'; amt = item.receive; }
+            else if (item.ar) { type = 'loan'; amt = item.ar; }
+            else if (item.settle) { type = 'settle'; amt = item.settle; }
+            else if (item.expense) { type = 'expense'; amt = item.expense; }
+
+            document.getElementById('entry-type').value = type;
+            document.getElementById('entry-amount').value = amt;
+
+            // Update modal UI header
+            const header = document.querySelector('#modal-new-entry h3');
+            if (header) header.innerHTML = `<i data-lucide="edit" class="w-5 h-5 text-amber-300"></i> แก้ไขรายการเคลื่อนไหวเงินนอกงบประมาณ`;
+            
+            toggleModalFields();
+            
+            if (type === 'loan') {
+                const loan = state.loans.find(l => l.loanNo === item.docNo);
+                if (loan) {
+                    document.getElementById('entry-borrower').value = loan.borrower;
+                    document.getElementById('entry-position').value = loan.position || 'ครู';
+                    document.getElementById('entry-due').value = loan.dueDate || '';
+                    document.getElementById('entry-memo-date').value = loan.memoDate || item.date;
+                    document.getElementById('entry-facts').value = loan.facts || '';
+                    document.getElementById('entry-consideration').value = loan.consideration || '';
+                }
+            }
+            refreshIcons();
+        }
+
+        function deleteLedgerEntry(index) {
+            const monthKey = document.getElementById('ledger-month-select').value;
+            const item = state.ledger[monthKey].items[index];
+            if (!item) return;
+
+            if (confirm(`คุณต้องการลบรายการ "${item.desc}" (เลขที่เอกสาร ${item.docNo}) ใช่หรือไม่?`)) {
+                if (item.ar) {
+                    const loanIndex = state.loans.findIndex(l => l.loanNo === item.docNo);
+                    if (loanIndex !== -1) {
+                        state.loans.splice(loanIndex, 1);
+                    }
+                }
+                state.ledger[monthKey].items.splice(index, 1);
+                saveAppState();
+                renderLedgerTable();
+                updateDashboardKPIs();
+                showToast(`ลบรายการสำเร็จแล้ว`);
+            }
+        }
+
         function submitNewEntry(e) {
             e.preventDefault();
             const monthKey = document.getElementById('entry-month').value;
@@ -1540,50 +1641,102 @@ function doPost(e) {
             const amount = parseFloat(document.getElementById('entry-amount').value);
             const note = document.getElementById('entry-note').value.trim() || '-';
 
-            state.ledger[monthKey].items.push({
+            const newItem = {
                 date, docNo, desc,
                 receive: type === 'receive' ? amount : 0,
                 ar: type === 'loan' ? amount : 0,
                 settle: type === 'settle' ? amount : 0,
                 expense: type === 'expense' ? amount : 0,
                 note
-            });
+            };
 
-            if (type === 'loan') {
-                const borrowerName = document.getElementById('entry-borrower').value;
-                const position = document.getElementById('entry-position').value.trim();
-                const dueDate = document.getElementById('entry-due').value.trim() || '..................';
-                const memoDate = document.getElementById('entry-memo-date').value.trim() || date;
-                const facts = document.getElementById('entry-facts').value.trim() || `ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ได้ขออนุญาตยืมเงินทดรองจ่ายเพื่อ ${desc} รวมเป็นเงิน ${fmt(amount)} บาท นั้น`;
-                const consideration = document.getElementById('entry-consideration').value.trim() || `งานการเงิน ขออนุญาตให้ ${borrowerName} ตำแหน่ง ${position} เป็นผู้ยืมเงินรายได้สถานศึกษาเพื่อดำเนินงานดังกล่าว`;
+            if (editLedgerIndex !== null) {
+                // Update existing item
+                const oldItem = state.ledger[monthKey].items[editLedgerIndex];
+                state.ledger[monthKey].items[editLedgerIndex] = newItem;
+                
+                if (type === 'loan') {
+                    const loanIndex = state.loans.findIndex(l => l.loanNo === oldItem.docNo);
+                    const borrowerName = document.getElementById('entry-borrower').value;
+                    const position = document.getElementById('entry-position').value.trim();
+                    const dueDate = document.getElementById('entry-due').value.trim() || '..................';
+                    const memoDate = document.getElementById('entry-memo-date').value.trim() || date;
+                    const facts = document.getElementById('entry-facts').value.trim();
+                    const consideration = document.getElementById('entry-consideration').value.trim();
 
-                state.loans.unshift({
-                    loanNo: docNo,
-                    date,
-                    borrower: borrowerName,
-                    position: position,
-                    purpose: desc,
-                    amount: amount,
-                    settled: 0,
-                    chequeStatus: 'ยังไม่เบิกเช็ค',
-                    status: 'รอส่งใช้',
-                    memoDocNo: 'ศธ07051.01/',
-                    memoDate: memoDate,
-                    facts: facts,
-                    consideration: consideration,
-                    law: 'กรมส่งเสริมการเรียนรู้ที่ 88/2566 ลงวันที่ 13 มิถุนายน 2566',
-                    suggestions: 'เห็นควรอนุมัติให้ยืมเงินรายได้สถานศึกษาเนื่องจากผู้ยืมไม่มีหนี้ค้างส่ง',
-                    expenseItems: [
-                        { name: desc, val: fmt(amount) }
-                    ]
-                });
+                    const updatedLoan = {
+                        loanNo: docNo,
+                        date,
+                        borrower: borrowerName,
+                        position: position,
+                        purpose: desc,
+                        amount: amount,
+                        settled: oldItem.settle ? amount : 0,
+                        chequeStatus: 'ยังไม่เบิกเช็ค',
+                        status: 'รอส่งใช้',
+                        memoDocNo: 'ศธ07051.01/',
+                        memoDate: memoDate,
+                        facts: facts,
+                        consideration: consideration,
+                        law: 'กรมส่งเสริมการเรียนรู้ที่ 88/2566 ลงวันที่ 13 มิถุนายน 2566',
+                        suggestions: 'เห็นควรอนุมัติให้ยืมเงินรายได้สถานศึกษาเนื่องจากผู้ยืมไม่มีหนี้ค้างส่ง',
+                        expenseItems: [
+                            { name: desc, val: fmt(amount) }
+                        ]
+                    };
+
+                    if (loanIndex !== -1) {
+                        state.loans[loanIndex] = Object.assign(state.loans[loanIndex], updatedLoan);
+                    } else {
+                        state.loans.unshift(updatedLoan);
+                    }
+                }
+                showToast(`แก้ไขรายการ ${docNo} สำเร็จแล้ว`);
+                editLedgerIndex = null;
+            } else {
+                // Add new item
+                state.ledger[monthKey].items.push(newItem);
+
+                if (type === 'loan') {
+                    const borrowerName = document.getElementById('entry-borrower').value;
+                    const position = document.getElementById('entry-position').value.trim();
+                    const dueDate = document.getElementById('entry-due').value.trim() || '..................';
+                    const memoDate = document.getElementById('entry-memo-date').value.trim() || date;
+                    const facts = document.getElementById('entry-facts').value.trim() || `ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ได้ขออนุญาตยืมเงินทดรองจ่ายเพื่อ ${desc} รวมเป็นเงิน ${fmt(amount)} บาท นั้น`;
+                    const consideration = document.getElementById('entry-consideration').value.trim() || `งานการเงิน ขออนุญาตให้ ${borrowerName} ตำแหน่ง ${position} เป็นผู้ยืมเงินรายได้สถานศึกษาเพื่อดำเนินงานดังกล่าว`;
+
+                    state.loans.unshift({
+                        loanNo: docNo,
+                        date,
+                        borrower: borrowerName,
+                        position: position,
+                        purpose: desc,
+                        amount: amount,
+                        settled: 0,
+                        chequeStatus: 'ยังไม่เบิกเช็ค',
+                        status: 'รอส่งใช้',
+                        memoDocNo: 'ศธ07051.01/',
+                        memoDate: memoDate,
+                        facts: facts,
+                        consideration: consideration,
+                        law: 'กรมส่งเสริมการเรียนรู้ที่ 88/2566 ลงวันที่ 13 มิถุนายน 2566',
+                        suggestions: 'เห็นควรอนุมัติให้ยืมเงินรายได้สถานศึกษาเนื่องจากผู้ยืมไม่มีหนี้ค้างส่ง',
+                        expenseItems: [
+                            { name: desc, val: fmt(amount) }
+                        ]
+                    });
+                }
+                showToast(`บันทึกรายการ ${docNo} เรียบร้อยแล้ว`);
             }
+
+            // Restore header text
+            const header = document.querySelector('#modal-new-entry h3');
+            if (header) header.innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-amber-300"></i> บันทึกความเคลื่อนไหวเงินนอกงบประมาณ`;
 
             saveAppState();
             closeNewEntryModal();
             document.getElementById('ledger-month-select').value = monthKey;
             switchTab('ledger');
-            showToast(`บันทึกรายการ ${docNo} เรียบร้อยแล้ว`);
         }
 
         function openSettleModal(loanNo) {
