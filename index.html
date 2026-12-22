@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบริหารและควบคุมเงินนอกงบประมาณ | สกร.ระดับอำเภอเมืองนครศรีธรรมราช</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        gov: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#0f2744',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+        .tab-active {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.2);
+        }
+        /* Custom Scrollbar for tables */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+        }
+        /* ==================== OFFICIAL FORM 216 & MEMO (A4 PRINT 100%) ==================== */
+        .form216-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            padding: 16px 0 32px;
+        }
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            color: #000000;
+            padding: 15mm 18mm 14mm 20mm;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+            font-family: 'TH SarabunPSK', 'TH SarabunPSK New', 'TH Sarabun New', 'Sarabun', sans-serif !important;
+            font-size: 16pt;
+            line-height: 1.38;
+            box-sizing: border-box;
+            position: relative;
+        }
+        .a4-page,
+        .a4-page * {
+            font-family: 'TH SarabunPSK', 'TH SarabunPSK New', 'TH Sarabun New', 'Sarabun', sans-serif;
+        }
+        .a4-page [contenteditable="true"]:hover {
+            background-color: #fefce8;
+            outline: 1px dashed #eab308;
+            border-radius: 2px;
+        }
+        .a4-page [contenteditable="true"]:focus {
+            background-color: #fef9c3;
+            outline: 1px solid #ca8a04;
+            border-radius: 2px;
+        }
+        .f216-block {
+            position: relative;
+            transition: outline 0.12s ease;
+        }
+        .f216-block:hover {
+            outline: 1px dashed #2563eb;
+            border-radius: 3px;
+        }
+        .f216-block-toolbar {
+            position: absolute;
+            top: -22px;
+            right: 0;
+            display: none;
+            align-items: center;
+            gap: 2px;
+            background: #0f2744;
+            color: #ffffff;
+            padding: 2px 5px;
+            border-radius: 6px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 11px;
+            z-index: 20;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .f216-block:hover .f216-block-toolbar {
+            display: inline-flex;
+        }
+        .f216-block-toolbar button {
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.14);
+            color: #ffffff;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+        .f216-block-toolbar button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .f216-block-toolbar button.del-btn:hover {
+            background: #dc2626;
+        }
+        .f216-free-drag .f216-block {
+            cursor: move;
+        }
+        .f216-table {
+            width: 100%;
+            border-collapse: collapse !important;
+            border: 1px solid #000000 !important;
+            margin: 6px 0;
+            font-size: 15.5pt;
+        }
+        .f216-table th, .f216-table td {
+            border-width: 1px !important;
+            border-style: solid !important;
+            border-color: #000000 !important;
+            padding: 4px 8px;
+            vertical-align: middle;
+        }
+        .f216-dotted {
+            border-bottom: 1px dotted #000000 !important;
+            display: inline-block;
+            padding: 0 4px;
+            line-height: 1.25;
+        }
+        .f216-hr {
+            border: none !important;
+            border-top: 1px solid #000000 !important;
+            margin: 8px 0;
+        }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                color: #000000 !important;
+            }
+            .no-print, header, nav, footer, #toast-container, .modal-backdrop, .f216-block-toolbar {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #view-print216 {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .form216-wrapper {
+                padding: 0 !important;
+                gap: 0 !important;
+                display: block !important;
+            }
+            .a4-page {
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                margin: 0 !important;
+                padding: 15mm 18mm 14mm 20mm !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .a4-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .a4-page [contenteditable="true"]:hover,
+            .a4-page [contenteditable="true"]:focus {
+                background: transparent !important;
+                outline: none !important;
+            }
+        }
+    </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-gov-900 text-white shadow-md sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="landmark" class="w-6 h-6 text-amber-300"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+                            ระบบบริหารและควบคุมเงินนอกงบประมาณ
+                        </h1>
+                        <p class="text-xs text-blue-200">
+                            ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช • ปีงบประมาณ พ.ศ. 2570
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-auto">
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        ข้อมูลล่าสุด: พ.ย. - ธ.ค. 2569
+                    </span>
+                    <button onclick="openNewEntryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-semibold shadow-sm transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>บันทึกรายการใหม่</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 sticky top-[64px] sm:top-[68px] z-20 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex overflow-x-auto gap-1.5 py-2.5 no-scrollbar">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition hover:bg-slate-100 tab-active">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> ภาพรวม
+                </button>
+                <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition hover:bg-slate-100 text-slate-600">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> ทะเบียนคุมเงินนอกงบฯ
+                </button>
+                <button onclick="switchTab('loans')" id="tab-loans" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition hover:bg-slate-100 text-slate-600">
+                    <i data-lucide="file-signature" class="w-4 h-4"></i> สัญญายืมเงิน (แบบ ๒๑๖)
+                    <span id="badge-pending-loans" class="px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800 font-bold">1</span>
+                </button>
+                <button onclick="switchTab('settlements')" id="tab-settlements" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition hover:bg-slate-100 text-slate-600">
+                    <i data-lucide="receipt" class="w-4 h-4"></i> รายการส่งใช้เงินยืม
+                </button>
+                <button onclick="switchTab('recon')" id="tab-recon" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition hover:bg-slate-100 text-slate-600">
+                    <i data-lucide="scale" class="w-4 h-4"></i> กระทบยอดธนาคาร
+                </button>
+                <button onclick="switchTab('print216')" id="tab-print216" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition hover:bg-slate-100 text-slate-600">
+                    <i data-lucide="printer" class="w-4 h-4"></i> แบบพิมพ์เอกสาร สกร.
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="space-y-6">
+            <!-- Alert Banner for Pending Loans -->
+            <div id="dashboard-alert-box" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="p-2 bg-amber-100 text-amber-700 rounded-xl shrink-0">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-700"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-amber-900">แจ้งเตือนสัญญาที่รอส่งใช้ใบสำคัญ</h3>
+                        <p id="dashboard-alert-text" class="text-xs sm:text-sm text-amber-800 mt-0.5">มี 1 สัญญาที่ยังไม่ปิดยอด: <strong>บย5/2570</strong> (น.ส.วาริญา พุ่มจีน) วงเงิน <strong>5,597.00 บาท</strong> — สถานะ: ยังไม่เบิกเช็ค / รอส่งใช้</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('loans')" class="self-start sm:self-center px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition whitespace-nowrap">
+                    จัดการสัญญาเงินยืม
+                </button>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Card 1 -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">เงินฝากธนาคารคงเหลือ</span>
+                        <span class="p-2 rounded-xl bg-blue-50 text-gov-800">
+                            <i data-lucide="building-2" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <p id="kpi-bank-balance" class="text-2xl font-bold text-gov-900 mt-3 tabular-nums">195,393.94 ฿</p>
+                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i> ณ สิ้นเดือน พ.ย. 2569
+                    </p>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">ยอดคงเหลือตามทะเบียนคุม</span>
+                        <span class="p-2 rounded-xl bg-emerald-50 text-emerald-700">
+                            <i data-lucide="book-check" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <p id="kpi-ledger-balance" class="text-2xl font-bold text-emerald-700 mt-3 tabular-nums">188,496.94 ฿</p>
+                    <p class="text-xs text-slate-500 mt-1">เงินฝากธนาคารหลังหักเช็คค้างเบิก</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">ลูกหนี้เงินยืมคงค้าง</span>
+                        <span class="p-2 rounded-xl bg-amber-50 text-amber-700">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <p id="kpi-pending-loans" class="text-2xl font-bold text-amber-600 mt-3 tabular-nums">5,597.00 ฿</p>
+                    <p id="kpi-pending-loans-count" class="text-xs text-slate-500 mt-1">จำนวน 1 สัญญา (รอส่งใช้ใบสำคัญ)</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">เช็คยังไม่เบิก (Outstanding)</span>
+                        <span class="p-2 rounded-xl bg-rose-50 text-rose-700">
+                            <i data-lucide="file-clock" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <p id="kpi-cheque-outstanding" class="text-2xl font-bold text-rose-600 mt-3 tabular-nums">6,897.00 ฿</p>
+                    <p class="text-xs text-slate-500 mt-1">2 รายการ (เสื้อกั๊ก 1,300 + บย5 5,597)</p>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Bar Chart -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">เปรียบเทียบรายรับ - รายจ่าย รายเดือน</h2>
+                            <p class="text-xs text-slate-500">ปีงบประมาณ พ.ศ. 2570 (หน่วย: บาท)</p>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium">ต.ค. - ธ.ค. 69</span>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="incomeExpenseChart"></canvas>
+                    </div>
+                </div>
+                <!-- Doughnut Chart -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
+                    <div class="mb-4">
+                        <h2 class="text-base font-bold text-slate-800">สัดส่วนสถานะสัญญาเงินยืม</h2>
+                        <p class="text-xs text-slate-500">อัปเดตตามทะเบียนคุมแบบ ๒๑๖</p>
+                    </div>
+                    <div class="relative h-52 w-full flex-1 flex items-center justify-center">
+                        <canvas id="loanStatusChart"></canvas>
+                    </div>
+                    <div id="loan-status-legend" class="mt-4 pt-3 border-t border-slate-100 flex justify-around text-xs font-medium">
+                        <span class="flex items-center gap-1.5 text-emerald-700">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ปิดสัญญา (<span id="legend-closed">5</span>)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-amber-700">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> รอส่งใช้ (<span id="legend-open">1</span>)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Sheets Integration Settings Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="database" class="w-5 h-5 text-gov-700"></i> เชื่อมต่อฐานข้อมูลออนไลน์ Google Sheets
+                        </h2>
+                        <p class="text-xs text-slate-500">ซิงค์และบันทึกข้อมูลสัญญายืมเงินขึ้นระบบคลาวด์เพื่อให้ใช้งานร่วมกันได้หลายเครื่อง</p>
+                    </div>
+                    <button onclick="openAppsScriptModal()" class="text-xs text-gov-700 hover:text-gov-900 font-semibold underline flex items-center gap-1">
+                        <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> วิธีการติดตั้งและเชื่อมต่อ Sheets
+                    </button>
+                </div>
+                <div class="flex flex-col md:flex-row gap-3 items-end">
+                    <div class="flex-1 w-full">
+                        <label for="sheets-api-url" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+                        <input id="sheets-api-url" type="url" placeholder="about:invalid#zPythonSafez" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-gov-700">
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto shrink-0">
+                        <button onclick="saveSheetsUrl()" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                            บันทึกลิงก์
+                        </button>
+                        <button onclick="syncDataWithSheets()" id="btn-sync" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-gov-800 hover:bg-gov-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-4 h-4" id="icon-sync"></i> ซิงค์ข้อมูลออนไลน์
+                        </button>
+                    </div>
+                </div>
+                <div id="sync-time-display" class="text-[11px] text-slate-400 mt-2 flex items-center gap-1">
+                    <i data-lucide="info" class="w-3.5 h-3.5"></i> บันทึกข้อมูลล่าสุดในเครื่องนี้เท่านั้น (ยังไม่ได้ซิงค์ขึ้นออนไลน์)
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: LEDGER ==================== -->
+        <section id="view-ledger" class="space-y-4 hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-gov-900">ทะเบียนคุมเงินนอกงบประมาณ</h2>
+                        <p class="text-xs text-slate-500">ประเภทเงินรายได้สถานศึกษา • แสดงยอดรับ-จ่าย-ลูกหนี้-คงเหลือ</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label for="ledger-month-select" class="text-xs font-semibold text-slate-600">เลือกเดือน:</label>
+                        <select id="ledger-month-select" onchange="renderLedgerTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-gov-700">
+                            <option value="dec69" selected>ธันวาคม 2569 (ธ.ค. 69)</option>
+                            <option value="nov69">พฤศจิกายน 2569 (พ.ย. 69)</option>
+                            <option value="oct69">ตุลาคม 2569 (ต.ค. 69)</option>
+                        </select>
+                        <button onclick="openNewEntryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gov-800 hover:bg-gov-900 text-white text-xs sm:text-sm font-semibold transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i> บันทึกรายการใหม่
+                        </button>
+                    </div>
+                </div>
+                <!-- Summary Pills -->
+                <div id="ledger-opening-summary" class="bg-slate-50 px-4 sm:px-5 py-3 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
+                <!-- Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse min-w-[850px]">
+                        <thead class="bg-gov-50 text-gov-900 border-b border-slate-200 text-xs uppercase">
+                            <tr>
+                                <th class="py-3 px-4 font-bold">วันที่</th>
+                                <th class="py-3 px-4 font-bold">เลขที่เอกสาร</th>
+                                <th class="py-3 px-4 font-bold">รายการ / รายละเอียด</th>
+                                <th class="py-3 px-4 font-bold text-right text-emerald-800">รับ (บาท)</th>
+                                <th class="py-3 px-4 font-bold text-right text-amber-800">ลูกหนี้/จ่ายยืม</th>
+                                <th class="py-3 px-4 font-bold text-right text-blue-800">ส่งใช้/หักล้าง</th>
+                                <th class="py-3 px-4 font-bold text-right text-rose-800">รายจ่ายขาด (หมวด)</th>
+                                <th class="py-3 px-4 font-bold">ประเภท/หมายเหตุ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledger-tbody" class="divide-y divide-slate-100"></tbody>
+                        <tfoot id="ledger-tfoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300 text-xs sm:text-sm"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: LOANS (แบบ ๒๑๖) ==================== -->
+        <section id="view-loans" class="space-y-4 hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-gov-900">ทะเบียนสัญญายืมเงิน (แบบ ๒๑๖)</h2>
+                        <p class="text-xs text-slate-500">ติดตามสถานะการเบิกเช็คและยอดคงค้างรายสัญญา</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> ปิดสัญญา
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> รอส่งใช้
+                        </span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse min-w-[960px]">
+                        <thead class="bg-gov-50 text-gov-900 border-b border-slate-200 text-xs">
+                            <tr>
+                                <th class="py-3 px-4 font-bold">เลขที่สัญญา</th>
+                                <th class="py-3 px-4 font-bold">วันที่ยืม</th>
+                                <th class="py-3 px-4 font-bold">ผู้ยืม</th>
+                                <th class="py-3 px-4 font-bold">วัตถุประสงค์ / โครงการ</th>
+                                <th class="py-3 px-4 font-bold text-right">วงเงินยืม (฿)</th>
+                                <th class="py-3 px-4 font-bold text-right">ส่งใช้แล้ว (฿)</th>
+                                <th class="py-3 px-4 font-bold text-right">คงค้าง (฿)</th>
+                                <th class="py-3 px-4 font-bold text-center">สถานะเช็ค</th>
+                                <th class="py-3 px-4 font-bold text-center">สถานะสัญญา</th>
+                                <th class="py-3 px-4 font-bold text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loans-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: SETTLEMENTS ==================== -->
+        <section id="view-settlements" class="space-y-4 hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200">
+                    <h2 class="text-base sm:text-lg font-bold text-gov-900">รายการส่งใช้เงินยืม (อ้างอิงด้านหลังแบบ ๒๑๖)</h2>
+                    <p class="text-xs text-slate-500">เชื่อมโยงกับเลขที่สัญญาและเลขที่ใบรับ/ใบสำคัญจ่าย</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse min-w-[760px]">
+                        <thead class="bg-gov-50 text-gov-900 border-b border-slate-200 text-xs">
+                            <tr>
+                                <th class="py-3 px-4 font-bold">อ้างอิงสัญญา</th>
+                                <th class="py-3 px-4 font-bold text-center">ครั้งที่</th>
+                                <th class="py-3 px-4 font-bold">วันที่ส่งใช้</th>
+                                <th class="py-3 px-4 font-bold">ผู้ยืม</th>
+                                <th class="py-3 px-4 text-center">วิธีส่งใช้</th>
+                                <th class="py-3 px-4 font-bold text-right">จำนวนเงิน (บาท)</th>
+                                <th class="py-3 px-4 font-bold text-center">ใบรับเลขที่</th>
+                                <th class="py-3 px-4 font-bold text-right">คงค้างหลังส่งใช้</th>
+                            </tr>
+                        </thead>
+                        <tbody id="settlements-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: BANK RECONCILIATION ==================== -->
+        <section id="view-recon" class="space-y-4 hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-gov-900">งบกระทบยอดธนาคารสิ้นเดือน (Bank Reconciliation)</h2>
+                        <p class="text-xs text-slate-500">เปรียบเทียบยอดสมุดบัญชีธนาคารจริงกับยอดคงเหลือตามทะเบียนคุม</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="recon-month-select" class="text-xs font-semibold text-slate-600">ประจำเดือน:</label>
+                        <select id="recon-month-select" onchange="renderRecon()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-gov-700">
+                            <option value="dec69" selected>ธันวาคม 2569 (ธ.ค. 69)</option>
+                            <option value="nov69">พฤศจิกายน 2569 (พ.ย. 69)</option>
+                            <option value="oct69">ตุลาคม 2569 (ต.ค. 69)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Recon Table -->
+                    <div class="lg:col-span-2 overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead class="bg-slate-50 text-slate-700 border-b border-slate-200 text-xs">
+                                <tr>
+                                    <th class="py-3 px-4 font-bold">รายการกระทบยอด</th>
+                                    <th class="py-3 px-4 font-bold text-right">จำนวนเงิน (บาท)</th>
+                                    <th class="py-3 px-4 font-bold">หมายเหตุ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recon-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                    <!-- Interactive Editor Card -->
+                    <div class="bg-gov-50 rounded-2xl p-5 border border-gov-200 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <h3 class="text-sm font-bold text-gov-900 flex items-center gap-2">
+                                <i data-lucide="calculator" class="w-4 h-4 text-gov-700"></i> ทดลองปรับยอดธนาคารจริง
+                            </h3>
+                            <p class="text-xs text-slate-600">
+                                แก้ไขยอดคงเหลือตามสมุดบัญชีธนาคารเพื่อตรวจสอบส่วนต่างสุทธิแบบเรียลไทม์
+                            </p>
+                            <div>
+                                <label for="recon-bank-input" class="block text-xs font-semibold text-slate-700 mb-1">ยอดเงินฝากธนาคารจริง (บาท)</label>
+                                <input id="recon-bank-input" type="number" step="0.01" oninput="updateReconLive()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-right font-bold text-gov-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-gov-700">
+                            </div>
+                        </div>
+                        <div id="recon-status-card" class="rounded-xl p-4 bg-emerald-100 border border-emerald-300 text-emerald-900">
+                            <div class="flex items-center gap-2 font-bold text-sm">
+                                <span id="recon-status-title">กระทบยอดถูกต้อง</span>
+                            </div>
+                            <p class="text-xs mt-1">
+                                ส่วนต่างสุทธิ: <strong id="recon-variance-display" class="tabular-nums">0.00</strong> บาท
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: PRINT FORMS ==================== -->
+        <section id="view-print216" class="space-y-4 hidden">
+            <!-- Control Toolbar (Hidden on print) -->
+            <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <h2 class="text-base font-bold text-gov-900 flex items-center gap-2">
+                        <i data-lucide="file-text" class="w-5 h-5 text-gov-700"></i> ระบบแบบพิมพ์เอกสารขนาด A4 จำลอง (สัญญายืมเงิน & บันทึกข้อความ)
+                    </h2>
+                    <p class="text-xs text-slate-500">
+                        เลือกประเภทเอกสารที่ต้องการจัดทำและพิมพ์ลงกระดาษจริงได้ทันทีตามข้อมูลจริงในระบบ
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div>
+                        <label for="print216-loan-select" class="block text-[11px] font-bold text-slate-600 mb-0.5">เลือกเลขที่สัญญา:</label>
+                        <select id="print216-loan-select" onchange="renderForm216()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-gov-700"></select>
+                    </div>
+                    <div>
+                        <label for="print216-type-select" class="block text-[11px] font-bold text-slate-600 mb-0.5">เลือกรูปแบบเอกสาร:</label>
+                        <select id="print216-type-select" onchange="renderForm216()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold text-gov-800 bg-amber-50 focus:outline-none focus:ring-2 focus:ring-gov-700">
+                            <option value="memo" selected>๑. บันทึกข้อความ (ขออนุมัติยืมเงิน)</option>
+                            <option value="contract">๒. สัญญายืมเงิน แบบ ๒๑๖ (หน้าแรก)</option>
+                            <option value="settlement">๓. รายการส่งใช้เงินยืม (ด้านหลัง)</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-1.5 pt-4">
+                        <button onclick="renderForm216()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-medium transition" title="รีเซ็ต">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ต
+                        </button>
+                        <button onclick="addF216ExpenseRow()" id="btn-add-expense-row" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> + รายการจ่าย
+                        </button>
+                        <button onclick="addF216SettlementRow()" id="btn-add-settlement-row" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold transition">
+                            <i data-lucide="plus-square" class="w-3.5 h-3.5"></i> + แถวส่งใช้
+                        </button>
+                        <button onclick="toggleF216FreeDrag()" id="btn-f216-drag" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold transition">
+                            ขยับอิสระ: ปิด
+                        </button>
+                        <button onclick="window.print()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-gov-800 hover:bg-gov-900 text-white font-semibold shadow-sm transition">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์ (A4)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formatting Toolbar for Editable Text (Hidden on print) -->
+            <div id="f216-format-bar" class="no-print bg-slate-900 text-white rounded-2xl px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-slate-300 font-semibold mr-1">จัดรูปแบบข้อความ:</span>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execF216Cmd('bold')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">B</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execF216Cmd('italic')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 italic">I</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execF216Cmd('underline')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 underline">U</button>
+                    <span class="text-slate-600 mx-1">|</span>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execF216Cmd('justifyLeft')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700">ซ้าย</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execF216Cmd('justifyCenter')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700">กลาง</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execF216Cmd('justifyRight')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700">ขวา</button>
+                    <span class="text-slate-600 mx-1">|</span>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="adjustF216FontSize(-1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700">A-</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="adjustF216FontSize(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700">A+</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="convertSelectedToThaiDigits()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30">เลขไทย</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execF216Cmd('removeFormat')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">ล้างสไตล์</button>
+                </div>
+                <span id="f216-active-target" class="text-emerald-300 font-medium">กำลังแก้ไข: บันทึกข้อความ</span>
+            </div>
+
+            <!-- A4 Pages Preview Container -->
+            <div class="overflow-x-auto bg-slate-200/70 rounded-2xl border border-slate-300 form216-wrapper" id="form216-container"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+            <span>© 2569 ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช — ระบบควบคุมบัญชีสัญญายืมเงิน</span>
+            <span>ปีงบประมาณ พ.ศ. 2570</span>
+        </div>
+    </footer>
+
+    <!-- MODAL: NEW ENTRY -->
+    <div id="modal-new-entry" class="fixed inset-0 z-50 items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+            <div class="bg-gov-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-amber-300"></i> บันทึกความเคลื่อนไหวเงินนอกงบประมาณ
+                </h3>
+                <button type="button" onclick="closeNewEntryModal()" class="text-blue-200 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitNewEntry(event)" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="entry-month" class="block text-xs font-semibold text-slate-700 mb-1">เดือนที่บันทึก</label>
+                        <select id="entry-month" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gov-700 outline-none">
+                            <option value="dec69" selected>ธ.ค. 69</option>
+                            <option value="nov69">พ.ย. 69</option>
+                            <option value="oct69">ต.ค. 69</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="entry-type" class="block text-xs font-semibold text-slate-700 mb-1">ประเภทรายการ</label>
+                        <select id="entry-type" onchange="toggleModalFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gov-700 outline-none">
+                            <option value="receive">รับเงิน (บฝ)</option>
+                            <option value="loan">จ่ายเงินยืม (บย)</option>
+                            <option value="settle">ส่งใช้เงินยืม (บ178)</option>
+                            <option value="expense">รายจ่ายขาด/ลงหมวด (บค)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="entry-date" class="block text-xs font-semibold text-slate-700 mb-1">วันที่เอกสาร</label>
+                        <input id="entry-date" type="text" required value="21/12/69" placeholder="วว/ดด/ปป" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gov-700 outline-none">
+                    </div>
+                    <div>
+                        <label for="entry-docno" class="block text-xs font-semibold text-slate-700 mb-1">เลขที่เอกสาร</label>
+                        <input id="entry-docno" type="text" required placeholder="เช่น บฝ14/2570" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gov-700 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label for="entry-desc" class="block text-xs font-semibold text-slate-700 mb-1">รายการ / รายละเอียด</label>
+                    <input id="entry-desc" type="text" required placeholder="ระบุรายละเอียดรายการ" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gov-700 outline-none">
+                </div>
+
+                <!-- Custom Fields for LOAN (บย) -->
+                <div id="loan-custom-fields" class="hidden space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <p class="text-[11px] font-bold text-gov-800 uppercase tracking-wider">ข้อมูลสัญญาเงินยืมเพิ่มเติม (แบบ ๒๑๖)</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="entry-borrower" class="block text-xs font-semibold text-slate-700 mb-1">ผู้ยืมเงิน</label>
+                            <select id="entry-borrower" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">
+                                <option value="นางสาวอรอุมา  สุขจันทร์">นางสาวอรอุมา  สุขจันทร์</option>
+                                <option value="นางกาญจนา  ยมแก้ว">นางกาญจนา  ยมแก้ว</option>
+                                <option value="นางสิรินภา  ชัยรัตน์">นางสิรินภา  ชัยรัตน์</option>
+                                <option value="นางวาสนา  วิเชียรฉาย">นางวาสนา  วิเชียรฉาย</option>
+                                <option value="นางสาววาริญา  พุ่มจีน">นางสาววาริญา  พุ่มจีน</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="entry-position" class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่ง</label>
+                            <input id="entry-position" type="text" value="ครู" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="entry-due" class="block text-xs font-semibold text-slate-700 mb-1">วันครบกำหนด</label>
+                            <input id="entry-due" type="text" placeholder="เช่น 25 ธ.ค. 69" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label for="entry-memo-date" class="block text-xs font-semibold text-slate-700 mb-1">วันที่บันทึกข้อความ</label>
+                            <input id="entry-memo-date" type="text" value="21/12/69" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="entry-facts" class="block text-xs font-semibold text-slate-700 mb-1">ข้อเท็จจริง (บันทึกข้อความ)</label>
+                        <textarea id="entry-facts" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" placeholder="ข้อความที่ระบุข้อเท็จจริง..."></textarea>
+                    </div>
+                    <div>
+                        <label for="entry-consideration" class="block text-xs font-semibold text-slate-700 mb-1">ข้อพิจารณา (บันทึกข้อความ)</label>
+                        <textarea id="entry-consideration" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" placeholder="ข้อความที่ระบุข้อพิจารณา..."></textarea>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="entry-amount" class="block text-xs font-semibold text-slate-700 mb-1">จำนวนเงิน (บาท)</label>
+                        <input id="entry-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-right font-semibold focus:ring-2 focus:ring-gov-700 outline-none">
+                    </div>
+                    <div>
+                        <label for="entry-note" class="block text-xs font-semibold text-slate-700 mb-1">หมวด/หมายเหตุ</label>
+                        <input id="entry-note" type="text" placeholder="เช่น ค่าวัสดุ / รายได้สถานศึกษา" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gov-700 outline-none">
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeNewEntryModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">ยกเลิก</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-gov-800 hover:bg-gov-900 text-white text-sm font-semibold shadow-sm">บันทึกและอัปเดตทะเบียน</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: LOAN DETAIL -->
+    <div id="modal-loan-detail" class="fixed inset-0 z-50 items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="bg-gov-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">รายละเอียดสัญญายืมเงิน (แบบ ๒๑๖)</h3>
+                <button type="button" onclick="closeLoanDetailModal()" class="text-blue-200 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="loan-detail-body" class="p-5 space-y-3 text-sm"></div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center gap-2">
+                <button type="button" id="modal-detail-print-btn" onclick="printLoanFromModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gov-800 hover:bg-gov-900 text-white text-sm font-semibold transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i> จัดการพิมพ์ (A4)
+                </button>
+                <button type="button" onclick="closeLoanDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-medium">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SETTLE LOAN -->
+    <div id="modal-settle-loan" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="bg-emerald-700 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="check-square" class="w-5 h-5"></i> บันทึกส่งใช้เงินยืม
+                </h3>
+                <button type="button" onclick="closeSettleModal()" class="text-emerald-100 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="confirmSettleLoan(event)" class="p-5 space-y-4">
+                <input type="hidden" id="settle-loan-no">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-sm space-y-1">
+                    <p>สัญญาเลขที่: <strong id="settle-display-no" class="text-gov-900"></strong></p>
+                    <p>ผู้ยืม: <span id="settle-display-borrower" class="font-medium"></span></p>
+                    <p>ยอดคงค้าง: <strong id="settle-display-balance" class="text-amber-600 tabular-nums"></strong> บาท</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="settle-date" class="block text-xs font-semibold text-slate-700 mb-1">วันที่ส่งใช้</label>
+                        <input id="settle-date" type="text" required value="21/12/69" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                    <div>
+                        <label for="settle-receipt" class="block text-xs font-semibold text-slate-700 mb-1">ใบรับเลขที่</label>
+                        <input id="settle-receipt" type="text" required placeholder="เช่น บ178/04" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                </div>
+                <div>
+                    <label for="settle-method" class="block text-xs font-semibold text-slate-700 mb-1">วิธีการส่งใช้</label>
+                    <select id="settle-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+                        <option value="ใบสำคัญ">ใบสำคัญ</option>
+                        <option value="เงินสด">เงินสด</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeSettleModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">ยกเลิก</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">ยืนยันปิดสัญญาเงินยืม</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: APPS SCRIPT GUIDE -->
+    <div id="modal-apps-script" class="fixed inset-0 z-50 items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden">
+            <div class="bg-gov-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="help-circle" class="w-5 h-5 text-amber-300"></i> ขั้นตอนการเชื่อมโยง Google Sheets
+                </h3>
+                <button type="button" onclick="closeAppsScriptModal()" class="text-blue-200 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto text-sm text-slate-700 leading-relaxed">
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1">1. สร้าง Google Sheet และตั้งชื่อแผ่นงาน</h4>
+                    <p class="text-xs">สร้างชีตใหม่ในบัญชี Google ของคุณ จากนั้นเปลี่ยนชื่อแท็บแผ่นงานแท็บแรกให้ชื่อว่า <strong class="text-gov-800">"State"</strong></p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1">2. คัดลอกสคริปต์ Apps Script</h4>
+                    <p class="text-xs mb-2">ไปที่เมนู <strong class="text-slate-900">ส่วนขยาย > Apps Script</strong> ลบโค้ดเดิมออกทั้งหมด แล้ววางโค้ดสคริปต์นี้ลงไป:</p>
+                    <pre class="bg-slate-950 text-emerald-400 p-3.5 rounded-xl font-mono text-xs overflow-x-auto select-all leading-relaxed">function doGet() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("State");
+  if (!sheet) {
+    sheet = SpreadsheetApp.getActiveSpreadsheet().insertSheet("State");
+    sheet.appendRow(["Data"]);
+  }
+  var range = sheet.getRange(2, 1);
+  var jsonStr = range.getValue() || "{}";
+  return ContentService.createTextOutput(jsonStr).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("State");
+  if (!sheet) {
+    sheet = SpreadsheetApp.getActiveSpreadsheet().insertSheet("State");
+    sheet.appendRow(["Data"]);
+  }
+  var data = e.postData.contents;
+  var range = sheet.getRange(2, 1);
+  range.setValue(data);
+  return ContentService.createTextOutput(JSON.stringify({"status": "success"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1">3. บันทึกและ Deploy เป็น Web App</h4>
+                    <p class="text-xs">กดปุ่มเซฟ (รูปแผ่นดิสก์) จากนั้นคลิกปุ่มสีน้ำเงินด้านขวา <strong class="text-gov-800">"การทำให้ใช้งานได้" (Deploy) > "การทำให้ใช้งานได้ใหม่" (New deployment)</strong> ตั้งค่าดังนี้:</p>
+                    <ul class="list-disc pl-5 text-xs space-y-1 mt-1">
+                        <li>คลิกรูปฟันเฟือง เลือกประเภทเป็น <strong class="text-slate-900">เว็บแอป (Web App)</strong></li>
+                        <li><strong>ผู้ที่มีสิทธิ์เข้าถึง (Who has access):</strong> เปลี่ยนเป็น <strong class="text-rose-700">"ทุกคน" (Anyone)</strong></li>
+                        <li>กดปุ่ม **Deploy** และให้สิทธิ์เข้าถึง (Authorize Access) ผ่านบัญชี Google ของคุณ</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1">4. คัดลอก Web App URL วางในโปรแกรม</h4>
+                    <p class="text-xs">คัดลอกลิงก์ที่ระบุว่า <strong class="text-slate-900">"URL เว็บแอป" (Web app URL)</strong> นำมาวางในช่องกรอกข้อมูลในระบบด้านล่าง แล้วกดซิงค์ได้ทันทีครับ!</p>
+                </div>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button type="button" onclick="closeAppsScriptModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-medium">ฉันเข้าใจแล้ว</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Base -->
+    <script>
+        const STORAGE_KEY = 'nfe_budget_state_v1';
+
+        const state = {
+            ledger: {
+                oct69: {
+                    label: 'ตุลาคม 2569',
+                    opening: { bank: 126708.49, gov: 123707.26, total: 250415.75 },
+                    items: [
+                        { date: '02/10/69', docNo: 'บฝ1/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 6000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '08/10/69', docNo: 'บฝ2/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 6000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '10/10/69', docNo: 'บฝ3/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 4500.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '15/10/69', docNo: 'บฝ4/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 4500.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '16/10/69', docNo: 'บย1/2570', desc: 'จ่ายเงินยืม น.ส.อรอุมา สุขจันทร์ (สอบเทียบวัดระดับ ครั้งที่ 1)', receive: 0, ar: 3600.00, settle: 0, expense: 0, note: 'ลูกหนี้เงินยืม' },
+                        { date: '20/10/69', docNo: 'บฝ5/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 6000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '25/10/69', docNo: 'บฝ6/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 6000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '28/10/69', docNo: 'บค1/2570', desc: 'ค่าตอบแทนสอบเทียบวัดระดับ ครั้งที่ 1 (ปิด บย1/2570)', receive: 0, ar: 0, settle: 3600.00, expense: 3600.00, note: 'ค่าตอบแทน' }
+                    ]
+                },
+                nov69: {
+                    label: 'พฤศจิกายน 2569',
+                    opening: { bank: 156108.49, gov: 123707.26, total: 279815.75 },
+                    items: [
+                        { date: '03/11/69', docNo: 'บฝ7/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 12000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '05/11/69', docNo: 'บฝ8/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 6000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '07/11/69', docNo: 'บฝ9/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 6000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '10/11/69', docNo: 'บย2/2570', desc: 'จ่ายเงินยืม นางกาญจนา ยมแก้ว (ค่าไปรษณีย์และน้ำประปา)', receive: 0, ar: 1168.86, settle: 0, expense: 0, note: 'ลูกหนี้เงินยืม' },
+                        { date: '10/11/69', docNo: 'บฝ10/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 3000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '11/11/69', docNo: 'บ178/01', desc: 'ส่งใช้เงินยืม บย2/2570 (ใบสำคัญ 1,168.86)', receive: 0, ar: 0, settle: 1168.86, expense: 1168.86, note: 'ล้างลูกหนี้' },
+                        { date: '13/11/69', docNo: 'บย3/2570', desc: 'จ่ายเงินยืม นางกาญจนา ยมแก้ว (ค่าน้ำประปา 2 แห่ง)', receive: 0, ar: 92.56, settle: 0, expense: 0, note: 'ลูกหนี้เงินยืม' },
+                        { date: '16/11/69', docNo: 'บ178/02', desc: 'ส่งใช้เงินยืม บย3/2570 (ใบสำคัญ 92.56)', receive: 0, ar: 0, settle: 92.56, expense: 92.56, note: 'ล้างลูกหนี้' },
+                        { date: '18/11/69', docNo: 'บฝ11/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 1250.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '20/11/69', docNo: 'บฝ12/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 6000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' },
+                        { date: '26/11/69', docNo: 'บย4/2570', desc: 'จ่ายเงินยืม นางกาญจนา ยมแก้ว (ค่าน้ำประปา 3 แห่ง)', receive: 0, ar: 1003.13, settle: 0, expense: 0, note: 'ลูกหนี้เงินยืม' },
+                        { date: '26/11/69', docNo: 'บย5/2570', desc: 'จ่ายเงินยืม น.ส.วาริญา พุ่มจีน (จัดซื้อวัสดุงานครัว)', receive: 0, ar: 5597.00, settle: 0, expense: 0, note: 'ยังไม่เบิกเช็ค' },
+                        { date: '27/11/69', docNo: 'บ178/03', desc: 'ส่งใช้เงินยืม บย4/2570 (ใบสำคัญ 1,003.13)', receive: 0, ar: 0, settle: 1003.13, expense: 1003.13, note: 'ล้างลูกหนี้' },
+                        { date: '28/11/69', docNo: 'บฝ13/2570', desc: 'รับเงินรายได้สถานศึกษา', receive: 6000.00, ar: 0, settle: 0, expense: 0, note: 'เงินฝากธนาคาร' }
+                    ]
+                },
+                dec69: {
+                    label: 'ธันวาคม 2569',
+                    opening: { bank: 188496.94, gov: 123707.26, total: 312204.20 },
+                    items: [
+                        { date: '04/12/69', docNo: 'บย7/2570', desc: 'จ่ายเงินยืม นางสิรินภา ชัยรัตน์ (ค่าอาหารว่าง MOU)', receive: 0, ar: 2100.00, settle: 0, expense: 0, note: 'ลูกหนี้เงินยืม' },
+                        { date: '08/12/69', docNo: 'บ178/04', desc: 'ส่งใช้เงินยืม บย7/2570 (ใบสำคัญ 2,100.00)', receive: 0, ar: 0, settle: 2100.00, expense: 2100.00, note: 'ล้างลูกหนี้' },
+                        { date: '14/12/69', docNo: 'บย8/2570', desc: 'จ่ายเงินยืม นางกาญจนา ยมแก้ว (ค่าสาธารณูปโภค พ.ย. 69)', receive: 0, ar: 1631.15, settle: 0, expense: 0, note: 'ลูกหนี้เงินยืม' },
+                        { date: '15/12/69', docNo: 'บ178/05', desc: 'ส่งใช้เงินยืม บย8/2570 (ใบสำคัญ 1,631.15)', receive: 0, ar: 0, settle: 1631.15, expense: 1631.15, note: 'ล้างลูกหนี้' },
+                        { date: '18/12/69', docNo: 'บย9/2570', desc: 'จ่ายเงินยืม น.ส.อรอุมา สุขจันทร์ (ค่าตอบแทนกรรมการสอบเทียบ ครั้งที่ 2)', receive: 0, ar: 1200.00, settle: 0, expense: 0, note: 'ลูกหนี้เงินยืม' },
+                        { date: '18/12/69', docNo: 'บย10/2570', desc: 'จ่ายเงินยืม นางกาญจนา ยมแก้ว (ค่าโทรศัพท์เคลื่อนที่)', receive: 0, ar: 2000.00, settle: 0, expense: 0, note: 'ลูกหนี้เงินยืม' },
+                        { date: '19/12/69', docNo: 'บ178/06', desc: 'ส่งใช้เงินยืม บย9/2570 (ใบสำคัญ 1,200.00)', receive: 0, ar: 0, settle: 1200.00, expense: 1200.00, note: 'ล้างลูกหนี้' },
+                        { date: '20/12/69', docNo: 'บ178/07', desc: 'ส่งใช้เงินยืม บย10/2570 (ใบสำคัญ 2,000.00)', receive: 0, ar: 0, settle: 2000.00, expense: 2000.00, note: 'ล้างลูกหนี้' },
+                        { date: '21/12/69', docNo: 'บย11/2570', desc: 'จ่ายเงินยืม น.ส.อรอุมา สุขจันทร์ (จัดซื้อหลักฐานการศึกษา)', receive: 0, ar: 42830.00, settle: 0, expense: 0, note: 'ลูกหนี้เงินยืม' },
+                        { date: '25/12/69', docNo: 'บ178/08', desc: 'ส่งใช้เงินยืม บย11/2570 (ใบสำคัญ 42,830.00)', receive: 0, ar: 0, settle: 42830.00, expense: 42830.00, note: 'ล้างลูกหนี้' }
+                    ]
+                }
+            },
+            loans: [
+                { loanNo: 'บย11/2570', date: '21/12/69', borrower: 'นางสาวอรอุมา  สุขจันทร์', position: 'ครู', purpose: 'จัดซื้อหลักฐานการศึกษา เพื่อเป็นหลักฐานแสดงผลการเรียนของผู้สำเร็จการศึกษาหลักสูตรการศึกษานอกระบบระดับการศึกษาขั้นพื้นฐาน พุทธศักราช 2551 ณ ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช', amount: 42830.00, settled: 42830.00, chequeStatus: 'เบิกแล้ว', status: 'ปิดสัญญา', memoDocNo: '', memoDate: '21/12/69',
+                  facts: 'อ้างถึงหนังสือ ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ที่ศธ07051.01/2617 ลงวันที่ 23 พฤศจิกายน 2569 ได้ขอจัดซื้อหลักฐานการศึกษา เพื่อเป็นหลักฐานแสดงผลการเรียนของผู้สำเร็จการศึกษาหลักสูตรการศึกษานอกระบบระดับการศึกษาขั้นพื้นฐาน พุทธศักราช 2551 ณ ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช รวมเป็นเงิน 42,830บาท(สี่หมื่นสองพันแปดร้อยสามสิบบาทถ้วน) นั้น',
+                  consideration: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ขออนุญาตให้นางสาวอรอุมา สุขจันทร์ ตำแหน่ง ครู เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเป็นค่าจัดซื้อหลักฐานการศึกษาดังกล่าว รวมเป็นเงิน 42,830บาท(สี่หมื่นสองพันแปดร้อยสามสิบบาทถ้วน) โดยขอเบิกจ่ายจากเงินงบประมาณปี พ.ศ.2570 แผนงานยุทธศาสตร์สร้างความเสมอทางการศึกษา โครงการสนับสนุนค่าใช้จ่ายในการจัดการศึกษาตั้งแต่ระดับอนุบาลจนจบการศึกษาขั้นพื้นฐาน กิจกรรมจัดการศึกษานอกระบบ ระดับการศึกษาขั้นพื้นฐาน งบเงินอุดหนุนทั่วไป ค่าจัดการเรียนการสอน รหัสงบประมาณ 20334450013004100001 รหัสกิจกรรมหลัก 2033470000800000 แหล่งของเงิน 7011410',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงินพิจารณาเห็นควรให้นางสาวอรอุมา สุขจันทร์ ตำแหน่ง ครู ยืมเงินรายได้สถานศึกษาได้ จ่ายค่าจัดซื้อหลักฐานการศึกษาดังกล่าว เป็นเงิน 42,830บาท(สี่หมื่นสองพันแปดร้อยสามสิบบาทถ้วน) เนื่องจากผู้ยืมรายนี้ไม่ติดค้างเงินยืมครั้งก่อนแต่อย่างใด เพื่อจ่ายค่าใช้จ่ายดังกล่าวและส่งเอกสารชดใช้เงินยืมต่อไป',
+                  expenseItems: [
+                      { name: '๑. ระเบียนแสดงผลฯประถมฯ จำนวน 15 เล่มๆละ 370 บาท', val: '5,550.00' },
+                      { name: '๒. ระเบียนแสดงผลฯ ม.ต้น จำนวน 49 เล่มๆละ 370 บาท', val: '18,130.00' },
+                      { name: '๓. ระเบียนแสดงผลฯม.ปลาย จำนวน 49 เล่มๆละ 370 บาท', val: '18,130.00' },
+                      { name: '๔. ประกาศฯหลักสูตรประถมฯ จำนวน 60 แผ่นๆละ 2 บาท', val: '120.00' },
+                      { name: '๕. ประกาศฯหลักสูตร ม.ต้น จำนวน 300 แผ่นๆละ 2 บาท', val: '600.00' },
+                      { name: '๖. ประกาศฯหลักสูตร ม.ปลาย จำนวน 150 แผ่นๆละ 2 บาท', val: '300.00' }
+                  ]
+                },
+                { loanNo: 'บย10/2570', date: '18/12/69', borrower: 'นางกาญจนา  ยมแก้ว', position: 'ครูศูนย์การเรียนรู้', purpose: 'ค่าใช้บริการโทรศัพท์เคลื่อนที่ รอบประจำเดือน 12/09/2569 - 11/10/2569 และรอบประจำเดือน 12/10/2569 – 11/11/2569 ณ ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช', amount: 2000.00, settled: 2000.00, chequeStatus: 'เบิกแล้ว', status: 'ปิดสัญญา', memoDocNo: '', memoDate: '18/12/69',
+                  facts: 'ตามใบแจ้งค่าใช้บริการ บริษัท แอดวานซ์ ไวร์เลส เน็ทเวอร์ค จำกัด ค่าโทรศัพท์เคลื่อนที่ หมายเลขโทรศัพท์ 0848404545 รอบประจำเดือน 12/09/2569 - 11/10/2569 และรอบประจำเดือน 12/10/2569 – 11/11/2569 ณ ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช รวมเป็นเงิน 2,000บาท(สองพันบาทถ้วน) นั้น',
+                  consideration: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ขออนุญาตให้นางกาญจนา ยมแก้ว ตำแหน่ง ครูศูนย์การเรียนรู้ เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเป็นค่าใช้บริการโทรศัพท์เคลื่อนที่ดังกล่าว รวมเป็นเงิน 2,000บาท(สองพันบาทถ้วน) โดยขอเบิกจ่ายจากเงินงบประมาณปี พ.ศ.2570 แผนงานยุทธศาสตร์สร้างความเสมอทางการศึกษา โครงการสนับสนุนค่าใช้จ่ายในการจัดการศึกษาตั้งแต่ระดับอนุบาลจนจบการศึกษาขั้นพื้นฐาน กิจกรรมจัดการศึกษานอกระบบ ระดับการศึกษาขั้นพื้นฐาน งบเงินอุดหนุนทั่วไป ค่าจัดการเรียนการสอน รหัสงบประมาณ 20334450013004100001 รหัสกิจกรรมหลัก 2033470000800000 แหล่งของเงิน 7011410',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงินพิจารณาเห็นควรให้นางสาวอรอุมา สุขจันทร์ ตำแหน่ง ครู ยืมเงินรายได้สถานศึกษาได้ จ่ายค่าสาธารณูปโภคดังกล่าว เป็นเงิน 2,000บาท(สองพันบาทถ้วน) เนื่องจากผู้ยืมรายนี้ไม่ติดค้างเงินยืมครั้งก่อนแต่อย่างใด เพื่อจ่ายค่าใช้จ่ายดังกล่าวและส่งเอกสารชดใช้เงินยืมต่อไป',
+                  expenseItems: [
+                      { name: '๑. ค่าใช้บริการโทรศัพท์เคลื่อนที่ ประจำเดือน 12/09/2569 - 11/10/2569', val: '1,000.00' },
+                      { name: '๒. ค่าใช้บริการโทรศัพท์เคลื่อนที่ ประจำเดือน 12/10/2569 - 11/11/2569', val: '1,000.00' }
+                  ]
+                },
+                { loanNo: 'บย9/2570', date: '18/12/69', borrower: 'นางสาวอรอุมา  สุขจันทร์', position: 'ครู', purpose: 'ค่าตอบแทนคณะกรรมการดำเนินการสอบเทียบวัดระดับความรู้การศึกษาขั้นพื้นฐาน ครั้งที่ 2 ประจำปีงบประมาณ พ.ศ.2570 ในวันที่ 19 เดือน ธันวาคม พ.ศ.2569 ณ สนามสอบศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช', amount: 1200.00, settled: 1200.00, chequeStatus: 'เบิกแล้ว', status: 'ปิดสัญญา', memoDocNo: '', memoDate: '18/12/69',
+                  facts: 'ตามคำสั่ง สำนักงานส่งสริมการเรียนรู้ประจำจังหวัดนครศรีธรรมราช ที่ 228/2570 เรื่องแต่งตั้งคณะกรรมการจัดสอบเทียบวัดระดับความรู้การศึกษาขั้นพื้นฐาน ครั้งที่ 2 ประจำปีงบประมาณ พ.ศ.2570 ระดับสนามสอบ ในวันที่ 19 เดือน ธันวาคม พ.ศ.2569 ณ สนามสอบศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช รวมเป็นเงิน 1,200บาท(หนึ่งพันสองร้อยบาทถ้วน) นั้น',
+                  consideration: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ขออนุญาตให้นางสาวอรอุมา สุขจันทร์ ตำแหน่ง ครู เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเป็นค่าตอบแทนคณะกรรมการดำเนินการสอบเทียบวัดระดับความรู้การศึกษาขั้นพื้นฐาน ครั้งที่ 2/2570 ดังกล่าว รวมเป็นเงิน 1,200บาท(หนึ่งพันสองร้อยบาทถ้วน) โดยขอเบิกจ่ายจากเงินรายได้สถานศึกษาปี พ.ศ.2570',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงินพิจารณาเห็นควรให้นางสาวอรอุมา สุขจันทร์ ตำแหน่ง ครู ยืมเงินรายได้สถานศึกษาได้ จ่ายค่าตอบแทนคณะกรรมการดังกล่าว เป็นเงิน 1,200บาท(หนึ่งพันสองร้อยบาทถ้วน) เนื่องจากผู้ยืมรายนี้ไม่ติดค้างเงินยืมครั้งก่อนแต่อย่างใด เพื่อตัดจ่ายและส่งเอกสารชดใช้เงินยืมต่อไป',
+                  expenseItems: [
+                      { name: '๑. ค่าตอบแทนคณะกรรมการ จำนวน 4 รายๆ ละ 300 บาท', val: '1,200.00' }
+                  ]
+                },
+                { loanNo: 'บย8/2570', date: '14/12/69', borrower: 'นางกาญจนา  ยมแก้ว', position: 'ครูศูนย์การเรียนรู้', purpose: 'ค่าสาธารณูปโภค (ค่าน้ำประปาและค่าบริการไปรษณีย์) ประจำเดือน พฤศจิกายน 2569 ณ ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช', amount: 1631.15, settled: 1631.15, chequeStatus: 'เบิกแล้ว', status: 'ปิดสัญญา', memoDocNo: '', memoDate: '14/12/69',
+                  facts: 'อ้างถึงใบแจ้งหนี้ สำนักงานประปาเทศบาลนครศรีธรรมราช ได้ส่งใบแจ้งหนี้ค่าน้ำประปา ห้องสมุดประชาชน/สกร.ระดับอำเภอเมืองนครศรีธรรมราช เลขที่ผู้ใช้น้ำ 73 เขต 16 ประจำเดือนพฤศจิกายน 2569 เป็นเงิน 280.34 บาท ,ศกร.ระดับตำบลโพธิ์เสด็จ เลขที่ผู้ใช้น้ำ 417 เขต 16 ประจำเดือนพฤศจิกายน 2569 เป็นเงิน 477.22 บาท และค่าน้ำประปา ศกร.ระดับตำบลในเมือง เลขที่ผู้ใช้น้ำ 418 เขต 16 ประจำเดือนพฤศจิกายน 2569 เป็นเงิน 123.59 บาท ค่าไปรษณีย์ ประจำเดือนพฤศจิกายน 2569 เป็นเงิน 750 บาท รวมเป็นเงิน 1,631.15บาท(หนึ่งพันหกร้อยสามสิบเอ็ดบาทสิบห้าสตางค์) นั้น',
+                  consideration: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ขออนุญาตให้นางกาญจนา ยมแก้ว ตำแหน่งครูศูนย์การเรียนรู้ เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเป็นค่าสาธารณูปโภคดังกล่าว รวมเป็นเงิน 1,631.15บาท(หนึ่งพันหกร้อยสามสิบเอ็ดบาทสิบห้าสตางค์) โดยขอเบิกจ่ายจากเงินงบประมาณปี พ.ศ.2570 แผนงานยุทธศาสตร์สร้างความเสมอทางการศึกษา โครงการสนับสนุนค่าใช้จ่ายในการจัดการศึกษาตั้งแต่ระดับอนุบาลจนจบการศึกษาขั้นพื้นฐาน งบเงินอุดหนุน ค่าจัดการเรียนการสอน รหัสงบประมาณ 20334450013004100001 รหัสกิจกรรมหลัก 2033470000800000 แหล่งของเงิน 7011410 และแผนงานพื้นฐานด้านการพัฒนาและเสริมสร้างศักยภาพทรัพยากรมนุษย์ ผลผลิตหน่วยงานสนับสนุนและส่งเสริมการเรียนรู้ กิจกรรมสนับสนุน and ส่งเสริมการเรียนรู้ งบดำเนินงาน ค่าสาธารณูปโภคห้องสมุดประชาชน รหัสงบประมาณ 20334372004002000000 รหัสกิจกรรมหลัก 20334700002900000 แหล่งของเงิน 7011240',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงินพิจารณาเห็นควรให้นางกาญจนา ยมแก้ว ตำแหน่ง ครูศูนย์การเรียนรู้ ยืมเงินรายได้สถานศึกษาได้ จ่ายค่าสาธารณูปโภคดังกล่าว เป็นเงิน 1,631.15บาท(หนึ่งพันหกร้อยสามสิบเอ็ดบาทสิบห้าสตางค์) เนื่องจากผู้ยืมรายนี้ไม่ติดค้างเงินยืมครั้งก่อนแต่อย่างใด เพื่อจ่ายค่าใช้จ่ายดังกล่าวและส่งเอกสารชดใช้เงินยืมต่อไป',
+                  expenseItems: [
+                      { name: '๑. ค่าน้ำประปา ศกร.ระดับตำบลโพธิ์เสด็จ', val: '477.22' },
+                      { name: '๒. ค่าน้ำประปา ศกร.ระดับตำบลในเมือง', val: '123.59' },
+                      { name: '๓. ค่าน้ำประปา ห้องสมุด/สกร.ระดับอำเภอเมืองนครศรีธรรมราช', val: '280.34' },
+                      { name: '๔. ค่าไปรษณีย์ ประจำเดือน พฤศจิกายน 2569', val: '750.00' }
+                  ]
+                },
+                { loanNo: 'บย6/2570', date: '08/12/69', borrower: 'นางสิรินภา  ชัยรัตน์', position: 'นักจัดการงานทั่วไป', purpose: 'ค่าอาหารว่างและเครื่องดื่ม สำหรับโครงการส่งเสริมความร่วมมือภาคีเครือข่ายเพื่อจัดทำบันทึกข้อตกลงความร่วมมือ (MOU) ประจำปีงบประมาณ พ.ศ. ๒๕๗๐ ณ  ห้องประชุมชั้น 2 ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช', amount: 2100.00, settled: 2100.00, chequeStatus: 'เบิกแล้ว', status: 'ปิดสัญญา', memoDocNo: 'ศธ07051.01/1274', memoDate: '04/12/69',
+                  facts: 'อ้างถึงบันทึกข้อความศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ที่ ศธ07051.01/1216 ลงวันที่ 23 พฤศจิกายน 2569 ได้ขออนุญาตดำเนินงานโครงการส่งเสริมความร่วมมือภาคีเครือข่ายเพื่อจัดทำบันทึกข้อตกลงความร่วมมือ (MOU) ประจำปีงบประมาณ พ.ศ. ๒๕๗๐ ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช วันที่ 8 เดือนธันวาคม พ.ศ.2569 ณ ห้องประชุมชั้น 2 ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช รวมเป็นเงิน 6,500บาท(หกพันห้าร้อยบาทถ้วน) นั้น',
+                  consideration: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ขออนุญาตให้นางสิรินภา ชัยรัตน์ ตำแหน่ง นักจัดการงานทั่วไป เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเป็นค่าอาหารว่างและเครื่องดื่ม สำหรับผู้เข้าร่วมโครงการ รวมเป็นเงิน 2,100บาท(สองพันหนึ่งร้อยบาทถ้วน) โดยขอเบิกจ่ายจากเงินงบประมาณปี พ.ศ.2570 แผนงานยุทธศาสตร์สร้างความเสมอทางการศึกษา โครงการสนับสนุนค่าใช้จ่ายในการจัดการศึกษาตั้งแต่ระดับอนุบาลจนจบการศึกษาขั้นพื้นฐาน งบเงินอุดหนุน ค่าจัดการเรียนการสอน รหัสงบประมาณ 20334450013004100001 รหัสกิจกรรมหลัก 2033470000800000 แหล่งของเงิน 7011410',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงิน พิจารณาเห็นควรให้นางสิรินภา ชัยรัตน์ ตำแหน่ง นักจัดการงานทั่วไป ยืมเงินรายได้สถานศึกษาได้ จ่ายค่าใช้จ่ายดังกล่าว เป็นเงิน 2,100บาท(สองพันหนึ่งร้อยบาทถ้วน) เนื่องจากผู้ยืมรายนี้ไม่ติดค้างเงินยืมครั้งก่อนแต่อย่างใด เพื่อจ่ายค่าใช้จ่ายดังกล่าวและส่งเอกสารชดใช้เงินยืมต่อไป',
+                  expenseItems: [
+                      { name: '๑. ค่าอาหารว่างและเครื่องดื่ม จำนวน 60 คนๆละ 1 มื้อๆละ 35 บาท', val: '2,100.00' }
+                  ]
+                },
+                { loanNo: 'บย5/2570', date: '26/11/69', borrower: 'น.ส.วาริญา  พุ่มจีน', position: 'บุคลากรทางการศึกษา', purpose: 'จัดซื้อวัสดุงานบ้านงานครัว ณ ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช', amount: 5597.00, settled: 0.00, chequeStatus: 'ยังไม่เบิกเช็ค', status: 'รอส่งใช้', memoDocNo: 'ศธ07051.01/1223', memoDate: '26/11/69',
+                  facts: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช มีความประสงค์ขอจัดซื้อวัสดุงานบ้านงานครัวเพื่อสนับสนุนการเรียนการสอนและการบริหารงานสถานศึกษา ประจำปีงบประมาณ พ.ศ. 2570 รวมเป็นเงิน 5,597 บาท (ห้าพันห้าร้อยเก้าสิบเจ็ดบาทถ้วน) นั้น',
+                  consideration: 'ขออนุมัติให้นางสาววาริญา พุ่มจีน เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเพื่อจัดซื้อวัสดุงานบ้านงานครัวดังกล่าว เป็นเงิน 5,597 บาท โดยขอเบิกจากเงินนอกงบประมาณประเภทรายได้สถานศึกษา ประจำปีงบประมาณ พ.ศ. 2570',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงินพิจารณาเห็นควรอนุมัติให้ยืมเงินเพื่อเป็นค่าใช้จ่ายดังกล่าว เนื่องจากผู้ยืมไม่มีค้างชำระเงินยืมสะสมครั้งก่อน',
+                  expenseItems: [
+                      { name: '๑. ค่าจัดซื้อวัสดุงานบ้านงานครัว', val: '5,597.00' }
+                  ]
+                },
+                { loanNo: 'บย4/2570', date: '26/11/69', borrower: 'นางกาญจนา  ยมแก้ว', position: 'ครูศูนย์การเรียนรู้', purpose: 'ค่าน้ำประปาของ สกร.ระดับอำเภอเมืองนครศรีธรรมราช ,ศกร.ระดับตำบลโพธิ์เสด็จ และ ศกร.ระดับตำบลในเมือง จำนวน 3 แห่ง ประจำเดือนตุลาคม 2569', amount: 1003.13, settled: 1003.13, chequeStatus: 'เบิกแล้ว', status: 'ปิดสัญญา', memoDocNo: '', memoDate: '26/11/69',
+                  facts: 'อ้างถึงใบแจ้งหนี้ สำนักงานประปาเทศบาลนครศรีธรรมราช ได้ส่งใบแจ้งหนี้ค่าน้ำประปา ห้องสมุดประชาชน/สกร.ระดับอำเภอเมืองนครศรีธรรมราช เลขที่ผู้ใช้น้ำ 73 เขต 16 ประจำเดือนตุลาคม 2569 เป็นเงิน 367.01 บาท ,ศกร.ระดับตำบลโพธิ์เสด็จ เลขที่ผู้ใช้น้ำ 417 เขต 16 ประจำเดือนตุลาคม 2569 เป็นเงิน 512.53 บาท และค่าน้ำประปา ศกร.ระดับตำบลในเมือง เลขที่ผู้ใช้น้ำ 418 เขต 16 ประจำเดือนตุลาคม 2569 เป็นเงิน 123.59 บาท รวมเป็นเงิน 1,003.13บาท(หนึ่งพันสามบาทสิบสามสตางค์) นั้น',
+                  consideration: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ขออนุญาตให้นางกาญจนา ยมแก้ว ตำแหน่งครูศูนย์การเรียนรู้ เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเป็นค่าน้ำประปาดังกล่าว รวมเป็นเงิน 1,003.13บาท(หนึ่งพันสามบาทสิบสามสตางค์) โดยขอเบิกจ่ายจากเงินงบประมาณปี พ.ศ.2570 แผนงานยุทธศาสตร์สร้างความเสมอทางการศึกษา โครงการสนับสนุนค่าใช้จ่ายในการจัดการศึกษาตั้งแต่ระดับอนุบาลจนจบการศึกษาขั้นพื้นฐาน งบเงินอุดหนุน ค่าจัดการเรียนการสอน รหัสงบประมาณ 20334450013004100001 รหัสกิจกรรมหลัก 2033470000800000 แหล่งของเงิน 7011410 และแผนงานพื้นฐานด้านการพัฒนาและเสริมสร้างศักยภาพทรัพยากรมนุษย์ ผลผลิตหน่วยงานสนับสนุนและส่งเสริมการเรียนรู้ กิจกรรมสนับสนุนและส่งเสริมการเรียนรู้ งบดำเนินงาน ค่าสาธารณูปโภคห้องสมุดประชาชน รหัสงบประมาณ 20334372004002000000 รหัสกิจกรรมหลัก 20334700002900000 แหล่งของเงิน 7011240',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงินพิจารณาเห็นควรให้นางกาญจนา ยมแก้ว ตำแหน่ง ครูศูนย์การเรียนรู้ ยืมเงินรายได้สถานศึกษาได้ จ่ายค่าน้ำประปาดังกล่าว เป็นเงิน 1,003.13บาท(หนึ่งพันสามบาทสิบสามสตางค์) เนื่องจากผู้ยืมรายนี้ไม่ติดค้างเงินยืมครั้งก่อนแต่อย่างใด เพื่อจ่ายค่าใช้จ่ายดังกล่าวและส่งเอกสารชดใช้เงินยืมต่อไป',
+                  expenseItems: [
+                      { name: '๑. ค่าน้ำประปา ศกร.ระดับตำบลโพธิ์เสด็จ', val: '512.53' },
+                      { name: '๒. ค่าน้ำประปา ศกร.ระดับตำบลในเมือง', val: '123.59' },
+                      { name: '๓. ค่าน้ำประปา ห้องสมุด/สกร.ระดับอำเภอเมืองนครศรีธรรมราช', val: '367.01' }
+                  ]
+                },
+                { loanNo: 'บย3/2570', date: '13/11/69', borrower: 'นางกาญจนา  ยมแก้ว', position: 'ครูศูนย์การเรียนรู้', purpose: 'ค่าน้ำประปาของ ศกร.ระดับตำบลโพธิ์เสด็จ และ ศกร.ระดับตำบลในเมือง จำนวน 2 แห่ง ประจำเดือนกันยายน 2569', amount: 92.56, settled: 92.56, chequeStatus: 'เบิกแล้ว', status: 'ปิดสัญญา', memoDocNo: '', memoDate: '13/11/69',
+                  facts: 'อ้างถึงใบแจ้งหนี้ สำนักงานประปาเทศบาลนครศรีธรรมราช ได้ส่งใบแจ้งหนี้ค่าน้ำประปา ศกร.ระดับตำบลโพธิ์เสด็จ เลขที่ผู้ใช้น้ำ 417 เขต 16 ประจำเดือนกันยายน 2569 เป็นเงิน 21.40 บาท และค่าน้ำประปา ศกร.ระดับตำบลในเมือง เลขที่ผู้ใช้น้ำ 418 เขต 16 ประจำเดือนกันยายน 2569 เป็นเงิน 71.16 บาท รวมเป็นเงิน 92.56บาท(เก้าสิบสองบาทห้าสิบหกสตางค์) นั้น',
+                  consideration: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ขออนุญาตให้นางกาญจนา ยมแก้ว ตำแหน่งครูศูนย์การเรียนรู้ เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเป็นค่าใช้จ่ายดังกล่าว รวมเป็นเงิน 92.56บาท(เก้าสิบสองบาทห้าสิบหกสตางค์) โดยขอเบิกจ่ายจากเงินงบประมาณปี พ.ศ.2570 แผนงานยุทธศาสตร์สร้างความเสมอทางการศึกษา โครงการสนับสนุนค่าใช้จ่ายในการจัดการศึกษาตั้งแต่ระดับอนุบาลจนจบการศึกษาขั้นพื้นฐาน งบเงินอุดหนุน ค่าจัดการเรียนการสอน รหัสงบประมาณ 20334450013004100001 รหัสกิจกรรมหลัก 2033470000800000 แหล่งของเงิน 7011410',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงินพิจารณาเห็นควรให้นางกาญจนา ยมแก้ว ตำแหน่ง ครูศูนย์การเรียนรู้ ยืมเงินรายได้สถานศึกษาได้ จ่ายค่าน้ำประปาดังกล่าว เป็นเงิน 92.56บาท(เก้าสิบสองบาทห้าสิบหกสตางค์) เนื่องจากผู้ยืมรายนี้ไม่ติดค้างเงินยืมครั้งก่อนแต่อย่างใด เพื่อจ่ายค่าใช้จ่ายดังกล่าวและส่งเอกสารชดใช้เงินยืมต่อไป',
+                  expenseItems: [
+                      { name: '๑. ค่าน้ำประปา ศกร.ระดับตำบลโพธิ์เสด็จ', val: '21.40' },
+                      { name: '๒. ค่าน้ำประปา ศกร.ระดับตำบลในเมือง', val: '71.16' }
+                  ]
+                },
+                { loanNo: 'บย2/2570', date: '10/11/69', borrower: 'นางกาญจนา  ยมแก้ว', position: 'ครูศูนย์การเรียนรู้', purpose: 'ค่าสาธารณูปโภค (ค่าน้ำประปาและค่าบริการไปรษณีย์) ณ ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ตำบลคลัง อำเภอเมืองนครศรีธรรมราช จังหวัดนครศรีธรรมราช', amount: 1168.86, settled: 1168.86, chequeStatus: 'เบิกแล้ว', status: 'ปิดสัญญา', memoDocNo: '', memoDate: '10/11/69',
+                  facts: 'อ้างถึงใบแจ้งหนี้ สำนักงานประปาเทศบาลนครศรีธรรมราช ได้ส่งใบแจ้งหนี้ค่าน้ำประปา ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช จำนวน 1 แห่ง เลขที่ผู้ใช้น้ำ 73 เขต 16 ประจำเดือนกันยายน 2569 รวมเป็นเงิน 318.86 บาท ค่าบริการไปรษณีย์ ประจำเดือน กันยายน 2569 เป็นเงิน 610 บาท และ ค่าบริการไปรษณีย์ ประจำเดือน ตุลาคม 2569 เป็นเงิน 240 บาท นั้น',
+                  consideration: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ขออนุญาตให้นางกาญจนา ยมแก้ว ตำแหน่งครูศูนย์การเรียนรู้ เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเป็นค่าใช้จ่ายดังกล่าว รวมเป็นเงิน 1,168.86บาท (หนึ่งพันหนึ่งร้อยหกสิบแปดบาทแปดสิบหกสตางค์) โดยขอเบิกจ่ายจากเงินงบประมาณปี พ.ศ.2570 แผนงานพื้นฐานด้านการพัฒนาและเสริมสร้างศักยภาพทรัพยากรมนุษย์ ผลผลิตหน่วยงานสนับสนุนและส่งเสริมการเรียนรู้ กิจกรรมสนับสนุนและส่งเสริมการเรียนรู้ งบดำเนินงาน ค่าสาธารณูปโภคห้องสมุดประชาชน รหัสงบประมาณ 20334372004002000000 รหัสกิจกรรมหลัก 20334700002900000 แหล่งของเงิน 7011240',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงินพิจารณาเห็นควรให้นางกาญจนา ยมแก้ว ตำแหน่ง ครูศูนย์การเรียนรู้ ยืมเงินรายได้สถานศึกษาได้ เนื่องจากผู้ยืมรายนี้ไม่ติดค้างเงินยืมครั้งก่อนแต่อย่างใด เพื่อจ่ายค่าใช้จ่ายดังกล่าวและส่งเอกสารชดใช้เงินยืมต่อไป',
+                  expenseItems: [
+                      { name: '๑. ค่าน้ำประปา ประจำเดือน กันยายน 2569', val: '318.86' },
+                      { name: '๒. ค่าบริการไปรษณีย์ ประจำเดือน กันยายน 2569', val: '610.00' },
+                      { name: '๓. ค่าบริการไปรษณีย์ ประจำเดือน ตุลาคม 2569', val: '240.00' }
+                  ]
+                },
+                { loanNo: 'บย1/2570', date: '16/10/69', borrower: 'นางสาวอรอุมา  สุขจันทร์', position: 'ครู', purpose: 'ค่าตอบแทนคณะกรรมการจัดสอบระดับสนามสอบ การสอบเทียบวัดระดับความรู้การศึกษาขั้นพื้นฐาน ครั้งที่ 1 ประจำปีงบประมาณ พ.ศ.2570 ระหว่างวันที่ 17-18 ตุลาคม พ.ศ.2569 ณ สนามสอบ สกร.ระดับอำเภอเมืองนครศรีธรรมราช', amount: 3600.00, settled: 3600.00, chequeStatus: 'เบิกแล้ว', status: 'ปิดสัญญา', memoDocNo: 'ศธ07051.01/1076', memoDate: '16/10/69',
+                  facts: 'อ้างถึงคำสั่ง สำนักงานส่งเสริมการเรียนรู้ประจำจังหวัดนครศรีธรรมราช ที่ 198/2569 ลงวันที่ 10 กันยายน 2569 เรื่องแต่งตั้งคณะกรรมการจัดสอบระดับสนามสอบ การสอบเทียบวัดระดับความรู้การศึกษาขั้นพื้นฐาน ครั้งที่ 1 ประจำปีงบประมาณ พ.ศ.2570 ดำเนินการสอบระหว่างวันที่ 17-18 เดือนตุลาคม พ.ศ.2569 สนามสอบ สกร.ระดับอำเภอเมืองนครศรีธรรมราช ตำบลคลัง อำเภอเมืองนครศรีธรรมราช จังหวัดนครศรีธรรมราช รวมเป็นเงินทั้งสิ้น 3,600บาท (สามพันหกร้อยบาทถ้วน) นั้น',
+                  consideration: 'งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ขออนุญาตให้นางสาวอรอุมา สุขจันทร์ ตำแหน่ง ครู เป็นผู้ยืมเงินรายได้สถานศึกษาทดรองจ่ายเป็นค่าตอบแทนคณะกรรมการดังกล่าว จำนวน 4 ราย รวมเป็นเงิน 3,600บาท (สามพันหกร้อยบาทถ้วน) โดยขอเบิกจากเงินรายได้สถานศึกษา ปีงบประมาณพ.ศ.2570',
+                  law: 'กรมส่งเสริมการเรียนรู้ที่88/2566 ลงวันที่13 มิถุนายน 2566 เรื่องยกเลิกคำสั่ง มอบอำนาจให้ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้อำเภอเมืองนครศรีธรรมราช และผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้เขตปฏิบัติราชการแทน',
+                  suggestions: 'งานการเงินพิจารณาเห็นควรให้นางสาวอรอุมา สุขจันทร์ ตำแหน่ง ครู ยืมเงินรายได้สถานศึกษาได้ เนื่องจากผู้ยืมรายนี้ไม่ติดค้างเงินยืมครั้งก่อนแต่อย่างใด เพื่อจ่ายค่าใช้จ่ายดังกล่าว และส่งเอกสารชดใช้เงินยืมต่อไป',
+                  expenseItems: [
+                      { name: 'ค่าตอบแทนคณะกรรมการ จำนวน 4 รายๆ ละ 2 วัน', val: '3,600.00' }
+                  ]
+                }
+            ],
+            settlements: [
+                { loanNo: 'บย11/2570', seq: 1, date: '25/12/69', borrower: 'นางสาวอรอุมา  สุขจันทร์', method: 'ใบสำคัญ', amount: 42830.00, receiptNo: 'บ178/08', remaining: 0.00 },
+                { loanNo: 'บย10/2570', seq: 1, date: '20/12/69', borrower: 'นางกาญจนา  ยมแก้ว', method: 'ใบสำคัญ', amount: 2000.00, receiptNo: 'บ178/07', remaining: 0.00 },
+                { loanNo: 'บย9/2570', seq: 1, date: '19/12/69', borrower: 'นางสาวอรอุมา  สุขจันทร์', method: 'ใบสำคัญ', amount: 1200.00, receiptNo: 'บ178/06', remaining: 0.00 },
+                { loanNo: 'บย8/2570', seq: 1, date: '15/12/69', borrower: 'นางกาญจนา  ยมแก้ว', method: 'ใบสำคัญ', amount: 1631.15, receiptNo: 'บ178/05', remaining: 0.00 },
+                { loanNo: 'บย6/2570', seq: 1, date: '08/12/69', borrower: 'นางสิรินภา  ชัยรัตน์', method: 'ใบสำคัญ', amount: 2100.00, receiptNo: 'บ178/04', remaining: 0.00 },
+                { loanNo: 'บย4/2570', seq: 1, date: '27/11/69', borrower: 'นางกาญจนา  ยมแก้ว', method: 'ใบสำคัญ', amount: 1003.13, receiptNo: 'บ178/03', remaining: 0.00 },
+                { loanNo: 'บย3/2570', seq: 1, date: '16/11/69', borrower: 'นางกาญจนา  ยมแก้ว', method: 'ใบสำคัญ', amount: 92.56, receiptNo: 'บ178/02', remaining: 0.00 },
+                { loanNo: 'บย2/2570', seq: 1, date: '11/11/69', borrower: 'นางกาญจนา  ยมแก้ว', method: 'ใบสำคัญ', amount: 1168.86, receiptNo: 'บ178/01', remaining: 0.00 }
+            ],
+            recon: {
+                dec69: {
+                    bankBalance: 188496.94,
+                    ledgerBalance: 188496.94,
+                    cheques: []
+                },
+                nov69: {
+                    bankBalance: 195393.94,
+                    ledgerBalance: 188496.94,
+                    cheques: [
+                        { desc: 'เช็คยังไม่เบิก: ค่าสกรีนเสื้อกั๊กยุวกาชาด', amount: 1300.00, note: 'ค้างจาก ต.ค. 69' },
+                        { desc: 'เช็คยังไม่เบิก: เงินยืม บย5/2570', amount: 5597.00, note: 'รอผู้ยืมนำเช็คไปขึ้นเงิน' }
+                    ]
+                },
+                oct69: {
+                    bankBalance: 157408.49,
+                    ledgerBalance: 156108.49,
+                    cheques: [
+                        { desc: 'เช็คยังไม่เบิก: ค่าสกรีนเสื้อกั๊กยุวกาชาด', amount: 1300.00, note: 'รอขึ้นเงิน' }
+                    ]
+                }
+            }
+        };
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                // Ignore sandbox localStorage error
+            }
+        }
+
+        function loadAppState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.ledger) state.ledger = parsed.ledger;
+                    if (parsed.loans) state.loans = parsed.loans;
+                    if (parsed.settlements) state.settlements = parsed.settlements;
+                    if (parsed.recon) state.recon = parsed.recon;
+                }
+            } catch (err) {
+                // Ignore sandbox localStorage error
+            }
+        }
+
+        const fmt = (num) => Number(num).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function toThaiDigits(input) {
+            const thaiDigits = ['๐','๑','๒','๓','๔','๕','๖','๗','๘','๙'];
+            return String(input ?? '').replace(/[0-9]/g, d => thaiDigits[d]);
+        }
+
+        function bahtText(num) {
+            num = parseFloat(num);
+            if (isNaN(num)) return '';
+            if (num === 0) return 'ศูนย์บาทถ้วน';
+            const digits = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+            const positions = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+            function readSection(nStr) {
+                let res = '';
+                const len = nStr.length;
+                for (let i = 0; i < len; i++) {
+                    const d = parseInt(nStr[i], 10);
+                    const pos = len - i - 1;
+                    if (d !== 0) {
+                        if (pos === 0 && d === 1 && len > 1) res += 'เอ็ด';
+                        else if (pos === 1 && d === 2) res += 'ยี่';
+                        else if (pos === 1 && d === 1) res += '';
+                        else res += digits[d];
+                        res += positions[pos];
+                    }
+                }
+                return res;
+            }
+            const [intPart, decPart] = num.toFixed(2).split('.');
+            let text = '';
+            if (parseInt(intPart, 10) === 0) {
+                text = 'ศูนย์บาท';
+            } else {
+                const groups = [];
+                let temp = intPart;
+                while (temp.length > 0) {
+                    groups.unshift(temp.slice(-6));
+                    temp = temp.slice(0, -6);
+                }
+                text = groups.map((g, idx) => readSection(g) + (idx < groups.length - 1 ? 'ล้าน' : '')).join('') + 'บาท';
+            }
+            if (decPart === '00') text += 'ถ้วน';
+            else text += readSection(decPart) + 'สตางค์';
+            return text;
+        }
+
+        function formatThaiFullDate(shortDate) {
+            if (!shortDate || !shortDate.includes('/')) return shortDate || '';
+            const months = ['', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+            const [d, m, y] = shortDate.split('/');
+            const fullYear = y.length === 2 ? `25${y}` : y;
+            return `${toThaiDigits(parseInt(d, 10))} ${months[parseInt(m, 10)] || ''} พ.ศ. ${toThaiDigits(fullYear)}`;
+        }
+
+        let incomeExpenseChartInstance = null;
+        let loanStatusChartInstance = null;
+        let activeDetailLoanNo = null;
+
+        function refreshIcons() {
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        function switchTab(tabName) {
+            const tabs = ['dashboard', 'ledger', 'loans', 'settlements', 'recon', 'print216'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600');
+            });
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-600');
+
+            if (tabName === 'dashboard') {
+                updateDashboardKPIs();
+                setTimeout(() => {
+                    if (incomeExpenseChartInstance) incomeExpenseChartInstance.resize();
+                    if (loanStatusChartInstance) loanStatusChartInstance.resize();
+                }, 40);
+            }
+            if (tabName === 'ledger') renderLedgerTable();
+            if (tabName === 'loans') renderLoansTable();
+            if (tabName === 'settlements') renderSettlementsTable();
+            if (tabName === 'recon') renderRecon();
+            if (tabName === 'print216') {
+                populatePrint216Select();
+                renderForm216();
+            }
+        }
+
+        function computeMonthTotals(monthKey) {
+            const items = state.ledger[monthKey]?.items || [];
+            return items.reduce((acc, r) => {
+                acc.receive += r.receive || 0;
+                acc.ar += r.ar || 0;
+                acc.settle += r.settle || 0;
+                acc.expense += r.expense || 0;
+                return acc;
+            }, { receive: 0, ar: 0, settle: 0, expense: 0 });
+        }
+
+        function updateDashboardKPIs() {
+            const pendingLoans = state.loans.filter(l => l.status !== 'ปิดสัญญา');
+            const closedCount = state.loans.length - pendingLoans.length;
+            const pendingCount = pendingLoans.length;
+            const pendingTotal = pendingLoans.reduce((sum, l) => sum + (l.amount - l.settled), 0);
+
+            const bankBalance = state.recon.dec69.bankBalance;
+            const ledgerBalance = state.recon.dec69.ledgerBalance;
+            const chequeOutstanding = state.recon.dec69.cheques.reduce((sum, c) => sum + c.amount, 0);
+
+            document.getElementById('kpi-bank-balance').textContent = `${fmt(bankBalance)} ฿`;
+            document.getElementById('kpi-ledger-balance').textContent = `${fmt(ledgerBalance)} ฿`;
+            document.getElementById('kpi-pending-loans').textContent = `${fmt(pendingTotal)} ฿`;
+            document.getElementById('kpi-pending-loans-count').textContent = `จำนวน ${pendingCount} สัญญา (รอส่งใช้ใบสำคัญ)`;
+            document.getElementById('kpi-cheque-outstanding').textContent = `${fmt(chequeOutstanding)} ฿`;
+
+            const elBadge = document.getElementById('badge-pending-loans');
+            elBadge.textContent = pendingCount;
+            elBadge.classList.toggle('hidden', pendingCount === 0);
+
+            const elAlertBox = document.getElementById('dashboard-alert-box');
+            const elAlertText = document.getElementById('dashboard-alert-text');
+            if (pendingCount === 0) {
+                elAlertBox.classList.add('hidden');
+            } else {
+                elAlertBox.classList.remove('hidden');
+                const first = pendingLoans[0];
+                if (first) {
+                    elAlertText.innerHTML = `มี ${pendingCount} สัญญาที่ยังไม่ปิดยอด: <strong>${first.loanNo}</strong> (${first.borrower}) วงเงิน <strong>${fmt(first.amount - first.settled)} บาท</strong> — สถานะ: ${first.chequeStatus} / ${first.status}`;
+                }
+            }
+
+            document.getElementById('legend-closed').textContent = closedCount;
+            document.getElementById('legend-open').textContent = pendingCount;
+
+            if (incomeExpenseChartInstance) {
+                const oct = computeMonthTotals('oct69');
+                const nov = computeMonthTotals('nov69');
+                const dec = computeMonthTotals('dec69');
+                incomeExpenseChartInstance.data.datasets[0].data = [oct.receive, nov.receive, dec.receive];
+                incomeExpenseChartInstance.data.datasets[1].data = [oct.expense, nov.expense, dec.expense];
+                incomeExpenseChartInstance.update();
+            }
+            if (loanStatusChartInstance) {
+                loanStatusChartInstance.data.datasets[0].data = [closedCount, pendingCount];
+                loanStatusChartInstance.update();
+            }
+        }
+
+        function initCharts() {
+            if (typeof Chart === 'undefined') return;
+            const oct = computeMonthTotals('oct69');
+            const nov = computeMonthTotals('nov69');
+            const dec = computeMonthTotals('dec69');
+
+            const ctxBar = document.getElementById('incomeExpenseChart').getContext('2d');
+            incomeExpenseChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['ตุลาคม 2569', 'พฤศจิกายน 2569', 'ธันวาคม 2569'],
+                    datasets: [
+                        {
+                            label: 'รายรับ (บฝ)',
+                            data: [oct.receive, nov.receive, dec.receive],
+                            backgroundColor: '#1e3a8a',
+                            borderRadius: 8,
+                            barPercentage: 0.55
+                        },
+                        {
+                            label: 'รายจ่ายหมวด (บค)',
+                            data: [oct.expense, nov.expense, dec.expense],
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 8,
+                            barPercentage: 0.55
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: { family: 'Sarabun' },
+                                callback: v => v.toLocaleString('th-TH')
+                            }
+                        },
+                        x: { ticks: { font: { family: 'Sarabun' } } }
+                    }
+                }
+            });
+
+            const pendingCount = state.loans.filter(l => l.status !== 'ปิดสัญญา').length;
+            const closedCount = state.loans.length - pendingCount;
+            const ctxPie = document.getElementById('loanStatusChart').getContext('2d');
+            loanStatusChartInstance = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ปิดสัญญาแล้ว', 'รอส่งใช้ใบสำคัญ'],
+                    datasets: [{
+                        data: [closedCount, pendingCount],
+                        backgroundColor: ['#10b981', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderLedgerTable() {
+            const monthKey = document.getElementById('ledger-month-select').value;
+            const data = state.ledger[monthKey];
+            document.getElementById('ledger-opening-summary').innerHTML = `
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200">
+                    <span class="text-slate-500">ยอดยกมา (เงินฝากธนาคาร):</span>
+                    <strong class="text-gov-900 tabular-nums">${fmt(data.opening.bank)} ฿</strong>
+                </div>
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200">
+                    <span class="text-slate-500">ยอดยกมา (ส่วนราชการผู้เบิก):</span>
+                    <strong class="text-gov-900 tabular-nums">${fmt(data.opening.gov)} ฿</strong>
+                </div>
+                <div class="flex items-center justify-between bg-gov-50 px-3 py-2 rounded-xl border border-gov-200">
+                    <span class="text-gov-800 font-semibold">รวมยอดยกมาทั้งสิ้น:</span>
+                    <strong class="text-gov-900 tabular-nums">${fmt(data.opening.total)} ฿</strong>
+                </div>
+            `;
+
+            let sumRec = 0, sumAR = 0, sumSettle = 0, sumExp = 0;
+            const tbody = document.getElementById('ledger-tbody');
+            tbody.innerHTML = data.items.map(row => {
+                sumRec += row.receive;
+                sumAR += row.ar;
+                sumSettle += row.settle;
+                sumExp += row.expense;
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-4 whitespace-nowrap text-slate-600">${row.date}</td>
+                        <td class="py-3 px-4 whitespace-nowrap font-semibold text-gov-800">${row.docNo}</td>
+                        <td class="py-3 px-4 text-slate-800">${row.desc}</td>
+                        <td class="py-3 px-4 text-right tabular-nums text-emerald-700 font-medium">${row.receive ? fmt(row.receive) : '-'}</td>
+                        <td class="py-3 px-4 text-right tabular-nums text-amber-700 font-medium">${row.ar ? fmt(row.ar) : '-'}</td>
+                        <td class="py-3 px-4 text-right tabular-nums text-blue-700 font-medium">${row.settle ? fmt(row.settle) : '-'}</td>
+                        <td class="py-3 px-4 text-right tabular-nums text-rose-700 font-medium">${row.expense ? fmt(row.expense) : '-'}</td>
+                        <td class="py-3 px-4 text-xs text-slate-500">
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">${row.note}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const octTotals = computeMonthTotals('oct69');
+            const novTotals = computeMonthTotals('nov69');
+            const ytdRec = monthKey === 'oct69' ? sumRec : (monthKey === 'nov69' ? octTotals.receive + sumRec : octTotals.receive + novTotals.receive + sumRec);
+            const ytdExp = monthKey === 'oct69' ? sumExp : (monthKey === 'nov69' ? octTotals.expense + sumExp : octTotals.expense + novTotals.expense + sumExp);
+
+            document.getElementById('ledger-tfoot').innerHTML = `
+                <tr>
+                    <td colspan="3" class="py-3 px-4 text-right">รวมเดือน${data.label}</td>
+                    <td class="py-3 px-4 text-right tabular-nums text-emerald-800">${fmt(sumRec)}</td>
+                    <td class="py-3 px-4 text-right tabular-nums text-amber-800">${fmt(sumAR)}</td>
+                    <td class="py-3 px-4 text-right tabular-nums text-blue-800">${fmt(sumSettle)}</td>
+                    <td class="py-3 px-4 text-right tabular-nums text-rose-800">${fmt(sumExp)}</td>
+                    <td></td>
+                </tr>
+                <tr class="bg-gov-50 text-gov-900">
+                    <td colspan="3" class="py-3 px-4 text-right">รวมสะสมตั้งแต่ต้นปีงบประมาณ 2570</td>
+                    <td class="py-3 px-4 text-right tabular-nums">${fmt(ytdRec)}</td>
+                    <td class="py-3 px-4 text-right tabular-nums">-</td>
+                    <td class="py-3 px-4 text-right tabular-nums">-</td>
+                    <td class="py-3 px-4 text-right tabular-nums">${fmt(ytdExp)}</td>
+                    <td></td>
+                </tr>
+            `;
+        }
+
+        function renderLoansTable() {
+            const tbody = document.getElementById('loans-tbody');
+            tbody.innerHTML = state.loans.map(loan => {
+                const balance = loan.amount - loan.settled;
+                const isClosed = loan.status === 'ปิดสัญญา';
+                const statusBadge = isClosed
+                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> ปิดสัญญา</span>`
+                    : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"><span class="w-2 h-2 rounded-full bg-amber-500"></span> รอส่งใช้</span>`;
+                const chequeBadge = loan.chequeStatus === 'เบิกแล้ว'
+                    ? `<span class="text-xs font-medium text-slate-600">เบิกแล้ว</span>`
+                    : `<span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">ยังไม่เบิกเช็ค</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-4 font-bold text-gov-900 whitespace-nowrap">${loan.loanNo}</td>
+                        <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${loan.date}</td>
+                        <td class="py-3 px-4 font-medium text-slate-800">${loan.borrower}</td>
+                        <td class="py-3 px-4 text-slate-600">${loan.purpose}</td>
+                        <td class="py-3 px-4 text-right tabular-nums font-semibold">${fmt(loan.amount)}</td>
+                        <td class="py-3 px-4 text-right tabular-nums text-emerald-700">${fmt(loan.settled)}</td>
+                        <td class="py-3 px-4 text-right tabular-nums font-bold ${balance > 0 ? 'text-amber-600' : 'text-slate-400'}">${fmt(balance)}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">${chequeBadge}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openPrint216('${loan.loanNo}')" class="px-2.5 py-1.5 rounded-lg bg-gov-800 hover:bg-gov-900 text-white text-xs font-semibold transition inline-flex items-center gap-1" title="พิมพ์แบบฟอร์ม">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>พิมพ์เอกสาร
+                                </button>
+                                <button onclick="openLoanDetail('${loan.loanNo}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">ดูรายละเอียด</button>
+                                ${!isClosed ? `<button onclick="openSettleModal('${loan.loanNo}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">บันทึกส่งใช้เงินยืม</button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        function renderSettlementsTable() {
+            const tbody = document.getElementById('settlements-tbody');
+            tbody.innerHTML = state.settlements.map(s => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 font-bold text-gov-800">${s.loanNo}</td>
+                    <td class="py-3 px-4 text-center">${s.seq}</td>
+                    <td class="py-3 px-4 text-slate-600">${s.date}</td>
+                    <td class="py-3 px-4 text-slate-800">${s.borrower}</td>
+                    <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 text-xs font-semibold border border-blue-200">${s.method}</span></td>
+                    <td class="py-3 px-4 text-right tabular-nums font-semibold text-emerald-700">${fmt(s.amount)}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs text-slate-700">${s.receiptNo}</td>
+                    <td class="py-3 px-4 text-right tabular-nums text-slate-500">${fmt(s.remaining)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderRecon() {
+            const monthKey = document.getElementById('recon-month-select').value;
+            const rec = state.recon[monthKey];
+            document.getElementById('recon-bank-input').value = rec.bankBalance.toFixed(2);
+            updateReconLive();
+        }
+
+        function updateReconLive() {
+            const monthKey = document.getElementById('recon-month-select').value;
+            const rec = state.recon[monthKey];
+            const inputBank = parseFloat(document.getElementById('recon-bank-input').value) || 0;
+            const totalCheques = rec.cheques.reduce((sum, c) => sum + c.amount, 0);
+            const adjustedBank = inputBank - totalCheques;
+            const variance = adjustedBank - rec.ledgerBalance;
+
+            const tbody = document.getElementById('recon-tbody');
+            const chequeRows = rec.cheques.map(c => `
+                <tr>
+                    <td class="py-3 px-4 text-rose-700 pl-8">• <em>หัก</em> ${c.desc}</td>
+                    <td class="py-3 px-4 text-right tabular-nums text-rose-700">(${fmt(c.amount)})</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">${c.note}</td>
+                </tr>
+            `).join('');
+
+            const isBalanced = Math.abs(variance) < 0.01;
+            tbody.innerHTML = `
+                <tr class="font-semibold bg-slate-50/70">
+                    <td class="py-3 px-4">ยอดคงเหลือตามสมุดบัญชีธนาคาร</td>
+                    <td class="py-3 px-4 text-right tabular-nums text-gov-900">${fmt(inputBank)}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">กรอกปรับได้ด้านขวา</td>
+                </tr>
+                ${chequeRows}
+                <tr class="font-bold bg-gov-50 text-gov-900 border-t border-slate-200">
+                    <td class="py-3 px-4">ยอดธนาคารหลังปรับปรุง</td>
+                    <td class="py-3 px-4 text-right tabular-nums">${fmt(adjustedBank)}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">สุทธิหลังหักเช็คค้างเบิก</td>
+                </tr>
+                <tr class="font-semibold">
+                    <td class="py-3 px-4">ยอดคงเหลือตามทะเบียนคุม</td>
+                    <td class="py-3 px-4 text-right tabular-nums">${fmt(rec.ledgerBalance)}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">ดึงจากทะเบียนคุมสิ้นเดือน</td>
+                </tr>
+                <tr class="font-bold border-t-2 border-slate-300 ${isBalanced ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}">
+                    <td class="py-3 px-4">ส่วนต่างสุทธิ (ต้องเป็น 0.00)</td>
+                    <td class="py-3 px-4 text-right tabular-nums">${fmt(variance)}</td>
+                    <td class="py-3 px-4 text-xs font-bold">${isBalanced ? 'กระทบยอดถูกต้อง' : 'พบส่วนต่าง'}</td>
+                </tr>
+            `;
+
+            const statusCard = document.getElementById('recon-status-card');
+            const statusTitle = document.getElementById('recon-status-title');
+            document.getElementById('recon-variance-display').textContent = fmt(variance);
+
+            if (isBalanced) {
+                statusCard.className = 'rounded-xl p-4 bg-emerald-100 border border-emerald-300 text-emerald-900';
+                statusTitle.textContent = 'กระทบยอดถูกต้อง';
+            } else {
+                statusCard.className = 'rounded-xl p-4 bg-rose-100 border border-rose-300 text-rose-900';
+                statusTitle.textContent = 'พบส่วนต่าง กรุณาตรวจสอบ';
+            }
+        }
+
+        // ==================== MODALS & ENTRIES ====================
+        function openNewEntryModal() {
+            document.getElementById('modal-new-entry').classList.remove('hidden');
+            document.getElementById('modal-new-entry').classList.add('flex');
+        }
+
+        function closeNewEntryModal() {
+            document.getElementById('modal-new-entry').classList.add('hidden');
+            document.getElementById('modal-new-entry').classList.remove('flex');
+        }
+
+        function toggleModalFields() {
+            const type = document.getElementById('entry-type').value;
+            const container = document.getElementById('loan-custom-fields');
+            if (type === 'loan') {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        function submitNewEntry(e) {
+            e.preventDefault();
+            const monthKey = document.getElementById('entry-month').value;
+            const type = document.getElementById('entry-type').value;
+            const date = document.getElementById('entry-date').value.trim();
+            const docNo = document.getElementById('entry-docno').value.trim();
+            const desc = document.getElementById('entry-desc').value.trim();
+            const amount = parseFloat(document.getElementById('entry-amount').value);
+            const note = document.getElementById('entry-note').value.trim() || '-';
+
+            state.ledger[monthKey].items.push({
+                date, docNo, desc,
+                receive: type === 'receive' ? amount : 0,
+                ar: type === 'loan' ? amount : 0,
+                settle: type === 'settle' ? amount : 0,
+                expense: type === 'expense' ? amount : 0,
+                note
+            });
+
+            if (type === 'loan') {
+                const borrowerName = document.getElementById('entry-borrower').value;
+                const position = document.getElementById('entry-position').value.trim();
+                const dueDate = document.getElementById('entry-due').value.trim() || '..................';
+                const memoDate = document.getElementById('entry-memo-date').value.trim() || date;
+                const facts = document.getElementById('entry-facts').value.trim() || `ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช ได้ขออนุญาตยืมเงินทดรองจ่ายเพื่อ ${desc} รวมเป็นเงิน ${fmt(amount)} บาท นั้น`;
+                const consideration = document.getElementById('entry-consideration').value.trim() || `งานการเงิน ขออนุญาตให้ ${borrowerName} ตำแหน่ง ${position} เป็นผู้ยืมเงินรายได้สถานศึกษาเพื่อดำเนินงานดังกล่าว`;
+
+                state.loans.unshift({
+                    loanNo: docNo,
+                    date,
+                    borrower: borrowerName,
+                    position: position,
+                    purpose: desc,
+                    amount: amount,
+                    settled: 0,
+                    chequeStatus: 'ยังไม่เบิกเช็ค',
+                    status: 'รอส่งใช้',
+                    memoDocNo: 'ศธ07051.01/',
+                    memoDate: memoDate,
+                    facts: facts,
+                    consideration: consideration,
+                    law: 'กรมส่งเสริมการเรียนรู้ที่ 88/2566 ลงวันที่ 13 มิถุนายน 2566',
+                    suggestions: 'เห็นควรอนุมัติให้ยืมเงินรายได้สถานศึกษาเนื่องจากผู้ยืมไม่มีหนี้ค้างส่ง',
+                    expenseItems: [
+                        { name: desc, val: fmt(amount) }
+                    ]
+                });
+            }
+
+            saveAppState();
+            closeNewEntryModal();
+            document.getElementById('ledger-month-select').value = monthKey;
+            switchTab('ledger');
+            showToast(`บันทึกรายการ ${docNo} เรียบร้อยแล้ว`);
+        }
+
+        function openSettleModal(loanNo) {
+            const loan = state.loans.find(l => l.loanNo === loanNo);
+            if (!loan) return;
+            document.getElementById('settle-loan-no').value = loan.loanNo;
+            document.getElementById('settle-display-no').textContent = loan.loanNo;
+            document.getElementById('settle-display-borrower').textContent = loan.borrower;
+            document.getElementById('settle-display-balance').textContent = fmt(loan.amount - loan.settled);
+            document.getElementById('settle-receipt').value = '';
+            
+            const modal = document.getElementById('modal-settle-loan');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettleModal() {
+            document.getElementById('modal-settle-loan').classList.add('hidden');
+            document.getElementById('modal-settle-loan').classList.remove('flex');
+        }
+
+        function confirmSettleLoan(e) {
+            e.preventDefault();
+            const loanNo = document.getElementById('settle-loan-no').value;
+            const date = document.getElementById('settle-date').value.trim();
+            const receiptNo = document.getElementById('settle-receipt').value.trim();
+            const method = document.getElementById('settle-method').value;
+            const loan = state.loans.find(l => l.loanNo === loanNo);
+            if (!loan) return;
+
+            const settleAmt = loan.amount - loan.settled;
+            loan.settled = loan.amount;
+            loan.chequeStatus = 'เบิกแล้ว';
+            loan.status = 'ปิดสัญญา';
+
+            state.settlements.push({
+                loanNo: loan.loanNo,
+                seq: state.settlements.filter(s => s.loanNo === loanNo).length + 1,
+                date,
+                borrower: loan.borrower,
+                method,
+                amount: settleAmt,
+                receiptNo,
+                remaining: 0.00
+            });
+
+            // Auto-append to Ledger for December
+            state.ledger.dec69.items.push({
+                date,
+                docNo: receiptNo,
+                desc: `ส่งใช้เงินยืม ${loanNo}`,
+                receive: 0,
+                ar: 0,
+                settle: settleAmt,
+                expense: method === 'ใบสำคัญ' ? settleAmt : 0,
+                note: method === 'ใบสำคัญ' ? 'ล้างลูกหนี้' : 'คืนเงินสด'
+            });
+
+            saveAppState();
+            closeSettleModal();
+            renderLoansTable();
+            renderSettlementsTable();
+            updateDashboardKPIs();
+            showToast(`บันทึกส่งใช้เงินยืม ${loanNo} เรียบร้อยแล้ว`);
+        }
+
+        function openLoanDetail(loanNo) {
+            const loan = state.loans.find(l => l.loanNo === loanNo);
+            if (!loan) return;
+            activeDetailLoanNo = loanNo;
+            document.getElementById('loan-detail-body').innerHTML = `
+                <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">เลขที่สัญญา</span><strong class="text-gov-900">${loan.loanNo}</strong></div>
+                <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">วันที่ยืม</span><span>${loan.date}</span></div>
+                <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">ผู้ยืม</span><strong>${loan.borrower}</strong></div>
+                <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">วัตถุประสงค์</span><span class="text-right max-w-[220px]">${loan.purpose}</span></div>
+                <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">วงเงินยืม</span><strong class="tabular-nums">${fmt(loan.amount)} ฿</strong></div>
+                <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">ส่งใช้แล้ว</span><strong class="tabular-nums text-emerald-700">${fmt(loan.settled)} ฿</strong></div>
+                <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">คงค้าง</span><strong class="tabular-nums ${loan.amount - loan.settled > 0 ? 'text-amber-600' : 'text-slate-500'}">${fmt(loan.amount - loan.settled)} ฿</strong></div>
+                <div class="flex justify-between py-2"><span class="text-slate-500">สถานะเช็ค / สัญญา</span><span>${loan.chequeStatus} • <strong>${loan.status}</strong></span></div>
+            `;
+            document.getElementById('modal-loan-detail').classList.remove('hidden');
+            document.getElementById('modal-loan-detail').classList.add('flex');
+        }
+
+        function closeLoanDetailModal() {
+            document.getElementById('modal-loan-detail').classList.add('hidden');
+            document.getElementById('modal-loan-detail').classList.remove('flex');
+        }
+
+        function printLoanFromModal() {
+            if (!activeDetailLoanNo) return;
+            closeLoanDetailModal();
+            openPrint216(activeDetailLoanNo);
+        }
+
+        // ==================== FORM 216 & MEMO GENERATION & PRINT ====================
+        function populatePrint216Select(selectedLoanNo) {
+            const select = document.getElementById('print216-loan-select');
+            if (!select) return;
+            const currentVal = selectedLoanNo || select.value || state.loans[0]?.loanNo;
+            select.innerHTML = state.loans.map(l =>
+                `<option value="${l.loanNo}" ${l.loanNo === currentVal ? 'selected' : ''}>${l.loanNo} — ${l.borrower}</option>`
+            ).join('');
+        }
+
+        function openPrint216(loanNo) {
+            populatePrint216Select(loanNo);
+            switchTab('print216');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderForm216() {
+            const select = document.getElementById('print216-loan-select');
+            const typeSelect = document.getElementById('print216-type-select');
+            const loanNo = select?.value || state.loans[0]?.loanNo;
+            const docType = typeSelect?.value || 'memo';
+            const loan = state.loans.find(l => l.loanNo === loanNo) || state.loans[0];
+            if (!loan) return;
+
+            const thaiLoanNo = toThaiDigits(loan.loanNo);
+            const thaiFullDate = formatThaiFullDate(loan.date);
+            const amtFormatted = toThaiDigits(fmt(loan.amount).replace('.00', ''));
+            const amtFullFormatted = toThaiDigits(fmt(loan.amount));
+            const amtBahtText = bahtText(loan.amount);
+
+            const positionText = loan.position || 'บุคลากรทางการศึกษา';
+            const purposeText = loan.purpose;
+
+            const getBahtAndStang = (val) => {
+                if (!val || val === '-') return { baht: '-', stang: '-' };
+                const clean = String(val).replace(/,/g, '').trim();
+                const num = parseFloat(clean);
+                if (isNaN(num)) return { baht: val, stang: '-' };
+                const parts = num.toFixed(2).split('.');
+                const bahtPart = parseInt(parts[0], 10);
+                const stangPart = parseInt(parts[1], 10);
+                return {
+                    baht: bahtPart === 0 ? '-' : num.toLocaleString('en-US', {maximumFractionDigits: 0}),
+                    stang: stangPart === 0 ? '-' : parts[1]
+                };
+            };
+
+            const total_split = getBahtAndStang(fmt(loan.amount));
+            const container = document.getElementById('form216-container');
+            const labelActive = document.getElementById('f216-active-target');
+
+            // Hide or show controls based on type
+            const btnExpense = document.getElementById('btn-add-expense-row');
+            const btnSettlement = document.getElementById('btn-add-settlement-row');
+            if (btnExpense) btnExpense.classList.toggle('hidden', docType !== 'contract');
+            if (btnSettlement) btnSettlement.classList.toggle('hidden', docType !== 'settlement');
+
+            if (docType === 'memo') {
+                if (labelActive) labelActive.textContent = 'กำลังแก้ไข: บันทึกข้อความ ขออนุมัติยืมเงิน';
+                container.innerHTML = `
+                    <!-- PAGE: บันทึกข้อความ -->
+                    <div class="a4-page" id="form216-memo-page">
+                        <div class="f216-block" style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px;">
+                            <img src="__APP_BUILDER_IMAGE_logo__" alt="ตราครุฑ" class="w-16 h-16 object-contain block mx-auto">
+                        </div>
+                        <div class="f216-block text-center font-bold" style="font-size: 20pt; line-height: 1.2; margin-bottom: 12px;" contenteditable="true">
+                            บันทึกข้อความ
+                        </div>
+                        <div class="f216-block font-bold" style="font-size: 15pt; line-height: 1.5; margin-bottom: 10px; border-bottom: 2px solid #000; padding-bottom: 8px;">
+                            <div class="flex justify-between">
+                                <div>ส่วนราชการ <span class="font-normal" contenteditable="true">งานการเงิน ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช โทร. 075-340064</span></div>
+                                <div>${thaiLoanNo}</div>
+                            </div>
+                            <div class="flex justify-between mt-1">
+                                <div>ที่ <span class="font-normal" contenteditable="true">${loan.memoDocNo || 'ศธ ๐๗๐๕๑.๐๑ /'}</span></div>
+                                <div>วันที่ <span class="font-normal" contenteditable="true">${thaiFullDate}</span></div>
+                            </div>
+                            <div class="mt-1">เรื่อง <span class="font-normal" contenteditable="true">ขออนุมัติยืมเงินรายได้สถานศึกษา</span></div>
+                        </div>
+                        <div class="f216-block font-bold" style="font-size: 15pt; margin-bottom: 12px;" contenteditable="true">
+                            เรียน <span class="font-normal">ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช</span>
+                        </div>
+                        
+                        <div class="f216-block" style="text-align: justify; line-height: 1.4; margin-bottom: 12px;">
+                            <div class="font-bold" contenteditable="true">๑. ข้อเท็จจริง</div>
+                            <p class="text-indent" style="text-indent: 2.5em; margin-top: 4px;" contenteditable="true">
+                                ${loan.facts || 'สืบเนื่องจากศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช มีความประสงค์จะดำเนินโครงการ/จัดซื้อตามระเบียบทางการ นั้น'}
+                            </p>
+                        </div>
+
+                        <div class="f216-block" style="text-align: justify; line-height: 1.4; margin-bottom: 12px;">
+                            <div class="font-bold" contenteditable="true">๒. ข้อพิจารณา</div>
+                            <p class="text-indent" style="text-indent: 2.5em; margin-top: 4px;" contenteditable="true">
+                                ${loan.consideration || 'งานการเงิน ใคร่ขออนุมัติให้นางสาวอรอุมา สุขจันทร์ ตำแหน่ง ครู ยืมเงินรายได้สถานศึกษาเพื่อทดรองจ่ายเป็นค่าใช้จ่ายดังกล่าว'}
+                            </p>
+                        </div>
+
+                        <div class="f216-block" style="text-align: justify; line-height: 1.4; margin-bottom: 12px;">
+                            <div class="font-bold" contenteditable="true">๓. ข้อกฎหมายหรือฐานอำนาจที่เกี่ยวข้อง</div>
+                            <p class="text-indent" style="text-indent: 2.5em; margin-top: 4px;" contenteditable="true">
+                                ${loan.law || 'กรมส่งเสริมการเรียนรู้ที่ 88/2566 ลงวันที่ 13 มิถุนายน 2566 เรื่องมอบอำนาจให้ปฏิบัติราชการแทน'}
+                            </p>
+                        </div>
+
+                        <div class="f216-block" style="text-align: justify; line-height: 1.4; margin-bottom: 12px;">
+                            <div class="font-bold" contenteditable="true">๔. ข้อเสนอแนะ</div>
+                            <p class="text-indent" style="text-indent: 2.5em; margin-top: 4px;" contenteditable="true">
+                                ${loan.suggestions || 'งานการเงินพิจารณาเห็นควรอนุมัติให้ยืมเงินรายได้สถานศึกษาได้ เนื่องจากผู้ยืมไม่มีติดค้างหนี้เงินยืมสะสมครั้งก่อน'}
+                            </p>
+                        </div>
+
+                        <div class="f216-block font-medium text-right" style="margin-top: 24px; padding-right: 24px;" contenteditable="true">
+                            จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ
+                        </div>
+
+                        <div class="f216-block" style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                            <div style="width: 50%; text-align: center; line-height: 1.5;">
+                                <div contenteditable="true">ลงชื่อ .................................................... เจ้าหน้าที่การเงิน</div>
+                                <div contenteditable="true">( นางกาญจนา ยมแก้ว )</div>
+                            </div>
+                        </div>
+
+                        <hr class="f216-hr f216-block" style="margin-top: 15px;">
+
+                        <div class="f216-block" style="margin-top: 10px; line-height: 1.55;">
+                            <div class="font-bold" contenteditable="true">ความเห็น ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช</div>
+                            <div style="text-indent: 1.5em; margin-top: 6px;" contenteditable="true">
+                                ( / ) อนุมัติยืมเงินรายได้สถานศึกษาปี พ.ศ. ๒๕๗๐ เป็นเงิน <span class="font-bold">${amtFullFormatted}</span> บาท (${amtBahtText})
+                            </div>
+                            <div style="text-indent: 1.5em; margin-top: 4px;" contenteditable="true">
+                                (   ) ไม่อนุมัติ เนื่องจาก .....................................................................................................................
+                            </div>
+                            <div style="display: flex; justify-content: flex-end; margin-top: 18px;">
+                                <div style="width: 55%; text-align: center; line-height: 1.5;">
+                                    <div contenteditable="true">ลงชื่อ .................................................... ผู้อนุมัติ</div>
+                                    <div contenteditable="true">( นางชุติมา กล่ำกลาย )</div>
+                                    <div contenteditable="true">ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (docType === 'contract') {
+                if (labelActive) labelActive.textContent = 'กำลังแก้ไข: สัญญายืมเงิน แบบ ๒๑๖';
+                
+                // Render expense rows based on database items
+                const items = loan.expenseItems || [
+                    { name: '๑. ค่าตอบแทนและค่าใช้จ่ายโครงการ', val: fmt(loan.amount) }
+                ];
+
+                let rowsHtml = '';
+                items.forEach((item, index) => {
+                    const parts = getBahtAndStang(item.val);
+                    rowsHtml += `
+                        <tr>
+                            <td contenteditable="true">${item.name}</td>
+                            <td style="text-align: right; padding-right: 12px;" contenteditable="true">${toThaiDigits(parts.baht)}</td>
+                            <td style="text-align: center; position: relative;" contenteditable="true">
+                                ${toThaiDigits(parts.stang)}
+                                <button type="button" onclick="this.closest('tr').remove()" class="no-print" contenteditable="false" title="ลบรายการนี้" style="position:absolute; right:2px; top:50%; transform:translateY(-50%); background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; width:18px; height:18px; font-size:12px; line-height:1; cursor:pointer;">×</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <!-- PAGE 1: สัญญายืมเงิน แบบ ๒๑๖ -->
+                    <div class="a4-page" id="form216-page1">
+                        <div class="f216-block" style="display: flex; justify-content: flex-end; text-align: left; font-size: 13pt; line-height: 1.4;">
+                            <div style="min-width: 190px;">
+                                <div style="text-align: right; font-weight: 700; font-size: 14pt;" contenteditable="true">แบบ ๒๑๖</div>
+                                <div><span contenteditable="true">เลขที่</span> <span class="f216-dotted" style="min-width: 120px; text-align: center;" contenteditable="true">${thaiLoanNo}</span></div>
+                                <div><span contenteditable="true">วันครบกำหนด</span> <span class="f216-dotted" style="min-width: 90px; text-align: center;" contenteditable="true">..................</span></div>
+                            </div>
+                        </div>
+                        <div class="f216-block" style="text-align: center; font-size: 18pt; font-weight: 700; margin-top: 2px; margin-bottom: 6px;" contenteditable="true">
+                            สัญญายืมเงิน
+                        </div>
+                        <div class="f216-block" style="margin-bottom: 6px;">
+                            <span contenteditable="true">ยื่นต่อ</span> <span contenteditable="true" style="font-weight: 500;">ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช</span>
+                        </div>
+                        <p class="f216-block" style="text-indent: 2.2em; text-align: justify; margin: 4px 0 8px 0;" contenteditable="true">
+                            ข้าพเจ้า <span class="f216-dotted" style="min-width: 170px; text-align: center; font-weight: 600;">${loan.borrower}</span>
+                            ตำแหน่ง <span class="f216-dotted" style="min-width: 110px; text-align: center;">${positionText}</span>
+                            ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช สังกัด สำนักงานส่งเสริมการเรียนรู้ประจำจังหวัดนครศรีธรรมราช
+                            มีความประสงค์ขอยืมเงินรายได้สถานศึกษา เพื่อทดรองจ่ายเป็น
+                            <span class="f216-dotted" style="font-weight: 500;">${purposeText}</span>
+                            รายละเอียดดังนี้
+                        </p>
+                        <div class="f216-block">
+                            <table class="f216-table" id="f216-expense-table">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" style="width: 68%; text-align: center; font-weight: 600;" contenteditable="true">รายการ</th>
+                                        <th colspan="2" style="text-align: center; font-weight: 600;" contenteditable="true">จำนวนเงิน</th>
+                                    </tr>
+                                    <tr>
+                                        <th style="width: 20%; text-align: center; font-weight: 500;" contenteditable="true">บาท</th>
+                                        <th style="width: 12%; text-align: center; font-weight: 500;" contenteditable="true">ส.ต.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="f216-expense-tbody">
+                                    ${rowsHtml}
+                                </tbody>
+                                <tfoot>
+                                    <tr style="font-weight: 700;">
+                                        <td style="text-align: right; padding-right: 12px;" contenteditable="true">
+                                            รวมเงินทั้งสิ้น (${amtBahtText})
+                                        </td>
+                                        <td style="text-align: right; padding-right: 12px;" contenteditable="true">${toThaiDigits(total_split.baht)}</td>
+                                        <td style="text-align: center;" contenteditable="true">${toThaiDigits(total_split.stang)}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <p class="f216-block" style="text-indent: 2.2em; text-align: justify; margin: 8px 0 10px 0; font-size: 13pt;" contenteditable="true">
+                            ข้าพเจ้าสัญญาว่าจะปฏิบัติตามระเบียบของทางราชการทุกประการและจะนำใบสำคัญจ่ายที่ถูกต้อง พร้อมทั้งเงินเหลือจ่าย (ถ้ามี)
+                            ส่งใช้ภายในกำหนดไว้ในระเบียบการเบิกจ่ายเงินจากคลัง คือภายใน <span class="f216-dotted" style="min-width: 35px; text-align: center;">๑๕</span> วัน
+                            นับตั้งแต่วันที่ได้รับเงินยืมนี้ ถ้าข้าพเจ้าไม่ส่งตามกำหนด ข้าพเจ้ายินยอมให้หัก เงินเดือน ค่าจ้าง เบี้ยหวัด บำเหน็จ บำนาญ
+                            หรือเงินอื่นใดที่ข้าพเจ้าจะพึงได้รับจากทางราชการชดใช้จำนวนเงินที่ยืม ไปจนครบได้ทันที
+                        </p>
+                        <div class="f216-block" style="display: flex; justify-content: flex-end; margin: 10px 0 8px 0;">
+                            <div style="width: 56%; text-align: center; line-height: 1.55;">
+                                <div contenteditable="true">ลายมือชื่อ <span class="f216-dotted" style="min-width: 155px;"></span> ผู้ยืม</div>
+                                <div contenteditable="true">( ${loan.borrower} )</div>
+                            </div>
+                        </div>
+                        <hr class="f216-hr f216-block">
+                        <div class="f216-block" style="margin-top: 6px; line-height: 1.55;">
+                            <div contenteditable="true">เสนอ <strong>ผู้อำนวยการศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมืองนครศรีธรรมราช</strong></div>
+                            <div style="margin-left: 1.5em;" contenteditable="true">วันที่ <span class="f216-dotted" style="min-width: 180px; text-align: center;">${thaiFullDate}</span></div>
+                            <div style="text-indent: 2em; margin-top: 2px;" contenteditable="true">
+                                ได้ตรวจสอบแล้ว เห็นสมควรอนุมัติให้ยืมตามใบยืมฉบับนี้ได้ จำนวน
+                                <span class="f216-dotted" style="min-width: 70px; text-align: center; font-weight: 600;">${amtFormatted}</span> บาท
+                                (${amtBahtText})
+                            </div>
+                            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                                <div style="width: 62%; text-align: center; line-height: 1.5;">
+                                    <div contenteditable="true">ลงชื่อ <span class="f216-dotted" style="min-width: 135px;"></span> เจ้าหน้าที่การเงิน รายได้สถานศึกษา</div>
+                                    <div contenteditable="true">( นางกาญจนา ยมแก้ว )</div>
+                                    <div contenteditable="true">วันที่ <span class="f216-dotted" style="min-width: 150px; text-align: center;">${thaiFullDate}</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="f216-hr f216-block">
+                        <div class="f216-block" style="margin-top: 6px; line-height: 1.55;">
+                            <div style="text-indent: 2em;" contenteditable="true">
+                                อนุมัติให้ยืมตามเงื่อนไขข้างต้น เป็นเงิน
+                                <span class="f216-dotted" style="min-width: 70px; text-align: center; font-weight: 600;">${amtFormatted}</span> บาท
+                                (${amtBahtText})
+                            </div>
+                            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                                <div style="width: 62%; text-align: center; line-height: 1.5;">
+                                    <div contenteditable="true">ลงชื่อ <span class="f216-dotted" style="min-width: 155px;"></span> ผู้อนุมัติ</div>
+                                    <div contenteditable="true">( นางชุติมา กล่ำกลาย )</div>
+                                    <div contenteditable="true">วันที่ <span class="f216-dotted" style="min-width: 150px; text-align: center;">${thaiFullDate}</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="f216-hr f216-block">
+                        <div class="f216-block" style="margin-top: 8px; line-height: 1.55;">
+                            <div style="text-align: center; font-weight: 700; font-size: 14.5pt; margin-bottom: 4px;" contenteditable="true">ใบรับเงิน</div>
+                            <div style="text-indent: 2em;" contenteditable="true">
+                                ได้รับเงินยืม จำนวน
+                                <span class="f216-dotted" style="min-width: 70px; text-align: center; font-weight: 600;">${amtFormatted}</span> บาท
+                                (${amtBahtText}) ไว้เป็นการถูกต้องแล้ว
+                            </div>
+                            <div style="display: flex; justify-content: flex-end; margin-top: 12px;">
+                                <div style="width: 62%; text-align: center; line-height: 1.5;">
+                                    <div contenteditable="true">ลงชื่อ <span class="f216-dotted" style="min-width: 155px;"></span> ผู้รับเงิน</div>
+                                    <div contenteditable="true">( ${loan.borrower} )</div>
+                                    <div contenteditable="true">วันที่ <span class="f216-dotted" style="min-width: 150px; text-align: center;">${thaiFullDate}</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (docType === 'settlement') {
+                if (labelActive) labelActive.textContent = 'กำลังแก้ไข: รายการส่งใช้เงินยืม (ด้านหลังแบบ ๒๑๖)';
+                
+                const loanSettlements = state.settlements.filter(s => s.loanNo === loan.loanNo);
+                const totalRows = Math.max(12, loanSettlements.length);
+                let settlementRowsHtml = '';
+
+                for (let i = 0; i < totalRows; i++) {
+                    const s = loanSettlements[i];
+                    if (s) {
+                        settlementRowsHtml += `
+                            <tr style="height: 11.5mm;">
+                                <td style="text-align: center;" contenteditable="true">${toThaiDigits(s.seq)}</td>
+                                <td style="text-align: center;" contenteditable="true">${toThaiDigits(s.date)}</td>
+                                <td style="text-align: center;" contenteditable="true">${s.method}</td>
+                                <td style="text-align: right; padding-right: 10px;" contenteditable="true">${toThaiDigits(fmt(s.amount))}</td>
+                                <td style="text-align: right; padding-right: 10px;" contenteditable="true">${s.remaining > 0 ? toThaiDigits(fmt(s.remaining)) : '-'}</td>
+                                <td style="text-align: center;" contenteditable="true"></td>
+                                <td style="text-align: center; position: relative;" contenteditable="true">
+                                    ${toThaiDigits(s.receiptNo)}
+                                    <button type="button" onclick="this.closest('tr').remove()" class="no-print" contenteditable="false" title="ลบแถวนี้" style="position:absolute; right:2px; top:50%; transform:translateY(-50%); background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; width:18px; height:18px; font-size:12px; line-height:1; cursor:pointer;">×</button>
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        settlementRowsHtml += `
+                            <tr style="height: 11.5mm;">
+                                <td contenteditable="true"></td>
+                                <td contenteditable="true"></td>
+                                <td contenteditable="true"></td>
+                                <td contenteditable="true"></td>
+                                <td contenteditable="true"></td>
+                                <td contenteditable="true"></td>
+                                <td contenteditable="true" style="position: relative;">
+                                    <button type="button" onclick="this.closest('tr').remove()" class="no-print" contenteditable="false" title="ลบแถวนี้" style="position:absolute; right:2px; top:50%; transform:translateY(-50%); background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; width:18px; height:18px; font-size:12px; line-height:1; cursor:pointer;">×</button>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                }
+
+                container.innerHTML = `
+                    <!-- PAGE 2: รายการส่งใช้เงินยืม (ด้านหลังแบบ ๒๑๖) -->
+                    <div class="a4-page" id="form216-page2">
+                        <div class="f216-block" style="text-align: center; font-size: 17pt; font-weight: 700; margin-top: 4mm; margin-bottom: 6mm;" contenteditable="true">
+                            รายการส่งใช้เงินยืม
+                        </div>
+                        <div class="f216-block">
+                            <table class="f216-table" id="f216-settlement-table" style="font-size: 12.5pt;">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" style="width: 8%; text-align: center;" contenteditable="true">ครั้งที่</th>
+                                        <th rowspan="2" style="width: 14%; text-align: center;" contenteditable="true">วัน เดือน ปี</th>
+                                        <th colspan="2" style="text-align: center;" contenteditable="true">รายการส่งใช้</th>
+                                        <th rowspan="2" style="width: 14%; text-align: center;" contenteditable="true">คงค้าง</th>
+                                        <th rowspan="2" style="width: 18%; text-align: center;" contenteditable="true">ลายมือชื่อ<br>ผู้รับเงิน</th>
+                                        <th rowspan="2" style="width: 14%; text-align: center;" contenteditable="true">ใบรับเลขที่</th>
+                                    </tr>
+                                    <tr>
+                                        <th style="width: 17%; text-align: center; font-weight: 500;" contenteditable="true">เงินสด หรือ<br>ใบสำคัญ</th>
+                                        <th style="width: 15%; text-align: center; font-weight: 500;" contenteditable="true">จำนวนเงิน</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="f216-settlement-tbody">
+                                    ${settlementRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="f216-block" style="margin-top: 12mm; font-size: 12.5pt; line-height: 1.7;" contenteditable="true">
+                            <div style="font-weight: 700; text-decoration: underline; margin-bottom: 4px;">หมายเหตุ</div>
+                            <div style="padding-left: 1em;">(๑) ยื่นต่อ ผู้อำนวยการกองคลัง หัวหน้ากองคลัง หัวหน้าแผนกคลัง หรือตำแหน่งอื่นใดที่ปฏิบัติงานเช่นเดียวกันแล้วแต่กรณี</div>
+                            <div style="padding-left: 1em;">(๒) ให้ระบุชื่อส่วนราชการที่จ่ายเงินยืม</div>
+                            <div style="padding-left: 1em;">(๓) ระบุวัตถุประสงค์ที่จะนำเงินยืมไปใช้จ่าย</div>
+                            <div style="padding-left: 1em;">(๔) เสนอต่อผู้มีอำนาจอนุมัติ</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            attachF216BlockToolbars();
+        }
+
+        let f216FreeDragEnabled = false;
+
+        function attachF216BlockToolbars() {
+            const container = document.getElementById('form216-container');
+            if (!container) return;
+            container.querySelectorAll('.f216-block').forEach(block => {
+                if (block.querySelector('.f216-block-toolbar')) return;
+                const bar = document.createElement('div');
+                bar.className = 'f216-block-toolbar no-print';
+                bar.contentEditable = 'false';
+                bar.innerHTML = `
+                    <button type="button" onclick="moveF216Block(this, -1)" title="เลื่อนขึ้น">↑</button>
+                    <button type="button" onclick="moveF216Block(this, 1)" title="เลื่อนลง">↓</button>
+                    <button type="button" onclick="duplicateF216Block(this)" title="ทำซ้ำ">คัดลอก</button>
+                    <button type="button" class="del-btn" onclick="removeF216Block(this)" title="ลบส่วนนี้">×</button>
+                `;
+                block.appendChild(bar);
+                enableBlockDrag(block);
+            });
+        }
+
+        function moveF216Block(btn, dir) {
+            const block = btn.closest('.f216-block');
+            const page = block?.parentElement;
+            if (!block || !page) return;
+            if (dir < 0 && block.previousElementSibling) {
+                page.insertBefore(block, block.previousElementSibling);
+            } else if (dir > 0 && block.nextElementSibling) {
+                page.insertBefore(block.nextElementSibling, block);
+            }
+        }
+
+        function duplicateF216Block(btn) {
+            const block = btn.closest('.f216-block');
+            if (!block) return;
+            const clone = block.cloneNode(true);
+            const oldBar = clone.querySelector('.f216-block-toolbar');
+            if (oldBar) oldBar.remove();
+            block.parentElement.insertBefore(clone, block.nextElementSibling);
+            attachF216BlockToolbars();
+            showToast('คัดลอกส่วนของเอกสารแล้ว');
+        }
+
+        function removeF216Block(btn) {
+            const block = btn.closest('.f216-block');
+            if (!block) return;
+            block.remove();
+            showToast('ลบส่วนของเอกสารแล้ว');
+        }
+
+        function addF216Block(pageId, type = 'text') {
+            const page = document.getElementById(pageId);
+            if (!page) return;
+            const div = document.createElement('div');
+            div.className = 'f216-block';
+            if (type === 'hr') {
+                div.innerHTML = '<hr class="f216-hr">';
+            } else {
+                div.style.margin = '6px 0';
+                div.setAttribute('contenteditable', 'true');
+                div.textContent = 'ระบุข้อความเพิ่มเติม...';
+            }
+            page.appendChild(div);
+            attachF216BlockToolbars();
+            showToast('เพิ่มบล็อกใหม่เรียบร้อยแล้ว');
+        }
+
+        function toggleF216FreeDrag() {
+            f216FreeDragEnabled = !f216FreeDragEnabled;
+            const container = document.getElementById('form216-container');
+            const btn = document.getElementById('btn-f216-drag');
+            if (container) container.classList.toggle('f216-free-drag', f216FreeDragEnabled);
+            if (btn) btn.textContent = `ลากขยับอิสระ: ${f216FreeDragEnabled ? 'เปิด' : 'ปิด'}`;
+            showToast(f216FreeDragEnabled ? 'เปิดโหมดลากขยับอิสระแล้ว' : 'ปิดโหมดลากขยับอิสระแล้ว');
+        }
+
+        function enableBlockDrag(block) {
+            let startX = 0, startY = 0, origX = 0, origY = 0, dragging = false;
+            block.addEventListener('mousedown', (e) => {
+                if (!f216FreeDragEnabled) return;
+                if (e.target.closest('.f216-block-toolbar') || e.target.closest('button')) return;
+                if (e.target.closest('[contenteditable="true"]') && !e.shiftKey) return;
+                dragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                origX = parseFloat(block.dataset.dx || '0') || 0;
+                origY = parseFloat(block.dataset.dy || '0') || 0;
+                block.style.zIndex = '30';
+                e.preventDefault();
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                const dx = origX + (e.clientX - startX);
+                const dy = origY + (e.clientY - startY);
+                block.dataset.dx = dx;
+                block.dataset.dy = dy;
+                block.style.transform = `translate(${dx}px, ${dy}px)`;
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!dragging) return;
+                dragging = false;
+                block.style.zIndex = '';
+            });
+        }
+
+        // ==================== RICH TEXT FORMATTING ====================
+        let lastEditableEl = null;
+        function ensureEditableFocus() {
+            const active = document.activeElement;
+            if (active && active.closest('#form216-container') && active.isContentEditable) {
+                lastEditableEl = active;
+                return active;
+            }
+            if (lastEditableEl && document.body.contains(lastEditableEl)) {
+                lastEditableEl.focus();
+                return lastEditableEl;
+            }
+            return null;
+        }
+
+        function execF216Cmd(cmd) {
+            const target = ensureEditableFocus();
+            if (!target) {
+                showToast('กรุณาคลิกเลือกข้อความในหน้า A4 ก่อนครับ');
+                return;
+            }
+            try {
+                document.execCommand(cmd, false, null);
+            } catch (err) {
+                showToast('ไม่สามารถใช้คำสั่งจัดรูปแบบนี้ได้');
+            }
+        }
+
+        function adjustF216FontSize(delta) {
+            const target = ensureEditableFocus();
+            if (!target) {
+                showToast('กรุณาคลิกเลือกข้อความในหน้า A4 ก่อนครับ');
+                return;
+            }
+            const computed = parseFloat(window.getComputedStyle(target).fontSize) || 18;
+            const nextSize = Math.max(10, Math.min(36, computed + delta * 1.5));
+            target.style.fontSize = `${nextSize}pt`;
+            showToast(`ปรับขนาดตัวอักษรเป็น ${nextSize.toFixed(1)}pt`);
+        }
+
+        function convertSelectedToThaiDigits() {
+            const target = ensureEditableFocus();
+            if (!target) {
+                showToast('กรุณาคลิกเลือกข้อความในหน้า A4 ก่อนครับ');
+                return;
+            }
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && !sel.isCollapsed && target.contains(sel.anchorNode)) {
+                const range = sel.getRangeAt(0);
+                const converted = toThaiDigits(range.toString());
+                range.deleteContents();
+                range.insertNode(document.createTextNode(converted));
+                showToast('แปลงตัวเลขที่เลือกเป็นเลขไทยแล้ว');
+            } else {
+                target.innerHTML = toThaiDigits(target.innerHTML);
+                showToast('แปลงตัวเลขในส่วนนี้เป็นเลขไทยแล้ว');
+            }
+        }
+
+        document.addEventListener('focusin', (e) => {
+            const editable = e.target.closest?.('#form216-container [contenteditable="true"]');
+            if (editable) {
+                lastEditableEl = editable;
+                const label = document.getElementById('f216-active-target');
+                const block = editable.closest('.f216-block');
+                const typeSelect = document.getElementById('print216-type-select');
+                const docType = typeSelect?.value || 'memo';
+                let docLabel = 'บันทึกข้อความ';
+                if (docType === 'contract') docLabel = 'สัญญายืมเงิน';
+                if (docType === 'settlement') docLabel = 'รายการส่งใช้เงินยืม';
+                if (label) label.textContent = `กำลังแก้ไข: ${docLabel}`;
+            }
+        });
+
+        function addF216ExpenseRow() {
+            const tbody = document.getElementById('f216-expense-tbody');
+            if (!tbody) return;
+            const nextNo = toThaiDigits(tbody.rows.length + 1);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td contenteditable="true">${nextNo}. ระบุรายการใหม่</td>
+                <td style="text-align: right; padding-right: 12px;" contenteditable="true">๐</td>
+                <td style="text-align: center; position: relative;" contenteditable="true">
+                    -
+                    <button type="button" onclick="this.closest('tr').remove()" class="no-print" contenteditable="false" title="ลบรายการนี้" style="position:absolute; right:2px; top:50%; transform:translateY(-50%); background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; width:18px; height:18px; font-size:12px; line-height:1; cursor:pointer;">×</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            showToast('เพิ่มแถวรายการค่าใช้จ่ายเรียบร้อยแล้ว');
+        }
+
+        function addF216SettlementRow() {
+            const tbody = document.getElementById('f216-settlement-tbody');
+            if (!tbody) return;
+            const tr = document.createElement('tr');
+            tr.style.height = '11.5mm';
+            tr.innerHTML = `
+                <td contenteditable="true"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true" style="position: relative;">
+                    <button type="button" onclick="this.closest('tr').remove()" class="no-print" contenteditable="false" title="ลบแถวนี้" style="position:absolute; right:2px; top:50%; transform:translateY(-50%); background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; width:18px; height:18px; font-size:12px; line-height:1; cursor:pointer;">×</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            showToast('เพิ่มแถวรายการส่งใช้เงินยืมเรียบร้อยแล้ว');
+        }
+
+        function openAppsScriptModal() {
+            document.getElementById('modal-apps-script').classList.remove('hidden');
+            document.getElementById('modal-apps-script').classList.add('flex');
+        }
+
+        function closeAppsScriptModal() {
+            document.getElementById('modal-apps-script').classList.add('hidden');
+            document.getElementById('modal-apps-script').classList.remove('flex');
+        }
+
+        function saveSheetsUrl() {
+            const url = document.getElementById('sheets-api-url').value.trim();
+            if (url) {
+                localStorage.setItem('nfe_sheets_api_url', url);
+                showToast('บันทึกลิงก์ Google Sheets สำเร็จแล้ว');
+            } else {
+                localStorage.removeItem('nfe_sheets_api_url');
+                showToast('ลบลิงก์ Google Sheets แล้ว');
+            }
+        }
+
+        async function syncDataWithSheets() {
+            const url = document.getElementById('sheets-api-url').value.trim();
+            if (!url) {
+                showToast('กรุณากรอกลิงก์ Google Web App URL ก่อนครับ');
+                return;
+            }
+
+            const btn = document.getElementById('btn-sync');
+            const icon = document.getElementById('icon-sync');
+            btn.disabled = true;
+            icon.classList.add('animate-spin');
+            showToast('กำลังซิงค์ข้อมูลกับ Google Sheets...');
+
+            try {
+                // 1. Send our current state to sheets to save
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: JSON.stringify(state),
+                    headers: { 'Content-Type': 'text/plain' }
+                });
+                
+                // 2. Fetch latest state from sheets
+                const getResp = await fetch(url);
+                const latestState = await getResp.json();
+                
+                if (latestState && latestState.ledger) {
+                    Object.assign(state, latestState);
+                    saveAppState();
+                    updateDashboardKPIs();
+                    if (document.getElementById('view-ledger').classList.contains('hidden') === false) renderLedgerTable();
+                    if (document.getElementById('view-loans').classList.contains('hidden') === false) renderLoansTable();
+                    
+                    const timeStr = new Date().toLocaleString('th-TH');
+                    document.getElementById('sync-time-display').innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-500"></i> ซิงค์ออนไลน์สำเร็จเมื่อ: ${timeStr}`;
+                    showToast('ซิงค์ข้อมูลกับ Google Sheets เรียบร้อยแล้ว!');
+                } else {
+                    showToast('บันทึกสำเร็จ แต่ไม่พบข้อมูลชีตที่ถูกต้อง');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('เชื่อมต่อล้มเหลว กรุณาตรวจสอบสิทธิ์การแชร์เว็บแอป');
+            } finally {
+                btn.disabled = false;
+                icon.classList.remove('animate-spin');
+                refreshIcons();
+            }
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-950 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2 border border-slate-700 animate-bounce';
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            refreshIcons();
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        window.onload = () => {
+            loadAppState();
+            const savedUrl = localStorage.getItem('nfe_sheets_api_url');
+            if (savedUrl) {
+                const el = document.getElementById('sheets-api-url');
+                if (el) el.value = savedUrl;
+                // Auto load from sheets on start
+                setTimeout(() => syncDataWithSheets(), 300);
+            }
+            refreshIcons();
+            initCharts();
+            updateDashboardKPIs();
+            renderLedgerTable();
+            renderLoansTable();
+            renderSettlementsTable();
+            renderRecon();
+            populatePrint216Select();
+            renderForm216();
+        };
+    </script>
+</body>
+</html>
